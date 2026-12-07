@@ -1,0 +1,2066 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f45c2">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ToDo">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Meine ToDo-Liste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: ein Arbeitspapier – kompakte Kopfzeile mit Schnelleingabe, darunter Mandantenblöcke wie in der Excel-Liste. */
+:root {
+  --bg: #e6e9ef;
+  --paper: #ffffff;
+  --ink: #18202e;
+  --muted: #5f6878;
+  --line: #dde1e8;
+  --line-strong: #c6ccd6;
+  --accent: #2f45c2;
+  --accent-soft: #e7eafb;
+  --hover: #f0f2f7;
+  --red: #b4232a;   --red-bg: #fbe9ea;
+  --amber: #8a5a00; --amber-bg: #fbf0d9;
+  --teal: #0f6a66;  --teal-bg: #e1f2f0;
+  --violet: #5b4a99;--violet-bg: #ece8f7;
+  --green-bg: #e3f1e8;
+  --grey-bg: #eef0f3;
+  --head-bg: #d3dcf3;
+  --head-line: #b3c0e4;
+  --intern-bg: #ff8a1f;
+  --intern-fg: #2a1400;
+  --star: #c98a00;
+  --star-bg: #fff1bf;
+  --done: #2c7a4b;
+  --shadow: 0 1px 2px rgba(20,30,50,.06), 0 4px 14px rgba(20,30,50,.05);
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a0d12; --paper: #171c25; --ink: #e5e8ee; --muted: #98a1b1; --line: #262d39; --line-strong: #353e4d;
+  --accent: #8b9cff; --accent-soft: #232b4d; --hover: #1d2330;
+  --red: #ff8f92; --red-bg: #3a1f23; --amber: #f2c46b; --amber-bg: #352a14; --teal: #6fd3c9; --teal-bg: #15302f;
+  --violet: #b9a9f2; --violet-bg: #2a2440; --grey-bg: #222834; --head-bg: #2b3a5e; --head-line: #3d4f7a; --intern-bg: #ff9a3d; --intern-fg: #2a1400; --star: #ffcc4d; --star-bg: #3b3112; --green-bg: #17301f; --done: #77d29a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0a0d12; --paper: #171c25; --ink: #e5e8ee; --muted: #98a1b1; --line: #262d39; --line-strong: #353e4d;
+  --accent: #8b9cff; --accent-soft: #232b4d; --hover: #1d2330;
+  --red: #ff8f92; --red-bg: #3a1f23; --amber: #f2c46b; --amber-bg: #352a14; --teal: #6fd3c9; --teal-bg: #15302f;
+  --violet: #b9a9f2; --violet-bg: #2a2440; --grey-bg: #222834; --head-bg: #2b3a5e; --head-line: #3d4f7a; --intern-bg: #ff9a3d; --intern-fg: #2a1400; --star: #ffcc4d; --star-bg: #3b3112; --green-bg: #17301f; --done: #77d29a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--f-body); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; display: grid; gap: 16px; }
+h1 { font: 600 26px/1.1 var(--f-display); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.stats { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; display: flex; gap: 14px; flex-wrap: wrap; }
+.stats b { color: var(--ink); font-weight: 600; }
+.stats .hot b { color: var(--red); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 6px; padding: 7px 9px; min-width: 0; }
+textarea { resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn { border: 1px solid var(--line-strong); background: var(--paper); border-radius: 6px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--red); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 5px 8px; }
+.btn.ghost:hover { background: var(--hover); color: var(--ink); }
+
+/* Schnelleingabe */
+.add { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 12px; display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(180px, 3fr) 130px 140px minmax(110px, 1.3fr) auto; gap: 8px; align-items: center; }
+.add .lbl { grid-column: 1 / -1; font: 600 11px/1 var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.add #a-datum[hidden] { display: none !important; }
+.add.nodate { grid-template-columns: minmax(130px, 1.1fr) minmax(180px, 3fr) 130px minmax(110px, 1.3fr) auto; }
+@media (max-width: 760px) {
+  .add, .add.nodate { grid-template-columns: 1fr 1fr; }
+  .add #a-text { grid-column: 1 / -1; order: -1; }
+  .add .lbl { order: -2; }
+  .add #a-sonst { grid-column: 1 / -1; }
+  .add .btn.primary { grid-column: 1 / -1; padding: 10px; }
+}
+
+/* Filterleiste */
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar #q { flex: 1 1 220px; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 7px; overflow: hidden; background: var(--paper); }
+.seg button { border: 0; background: transparent; padding: 7px 11px; cursor: pointer; font-size: 14px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line-strong); background: var(--paper); border-radius: 999px; padding: 4px 11px; font-size: 13px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.spacer { flex: 1; }
+
+/* Gruppen */
+.list { display: grid; gap: 14px; }
+.group { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ghead { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--head-line); background: var(--head-bg); }
+.group[data-mand="intern"] { margin-top: 22px; border: 2px solid var(--intern-bg); }
+.group[data-mand="intern"] .ghead { background: var(--intern-bg); color: var(--intern-fg); border-bottom-color: var(--intern-bg); }
+.group[data-mand="intern"] .ghead h2 { font-weight: 700; letter-spacing: .02em; }
+.group[data-mand="intern"] .ghead .count,
+.group[data-mand="intern"] .ghead .btn.ghost,
+.group[data-mand="intern"] .ghead .handle { color: var(--intern-fg); }
+.group[data-mand="intern"] .ghead .btn.ghost:hover { background: rgba(255,255,255,.35); }
+.ghead h2 { font: 600 17px/1.2 var(--f-display); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.code { font: 500 12px/1 var(--f-mono); color: var(--muted); background: var(--grey-bg); padding: 3px 6px; border-radius: 4px; }
+.count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ghead .acts { margin-left: auto; display: flex; gap: 2px; }
+.handle { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 4px 4px; margin-left: -4px; border-radius: 4px; }
+.handle:hover { background: var(--paper); color: var(--ink); }
+.btn.mv { padding: 5px 7px; font-size: 13px; }
+.btn.mv:disabled { opacity: .3; cursor: default; background: transparent; }
+.group.dragging { opacity: .45; }
+.group.drop-before { box-shadow: 0 -4px 0 -1px var(--accent); }
+.group.drop-after { box-shadow: 0 4px 0 -1px var(--accent); }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+@media (max-width: 600px) { .btn.mv { display: none; } }
+.gedit { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--hover); align-items: center; }
+.gedit input { flex: 1 1 160px; }
+.gedit .codein { flex: 0 1 110px; font-family: var(--f-mono); }
+.empty-g { padding: 10px 12px; color: var(--muted); font-size: 13px; }
+
+.row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 8px 12px; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.ghead + .row, .gedit + .row { border-top: 0; }
+.row:hover { background: var(--hover); }
+.row input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--done); cursor: pointer; }
+.main { min-width: 0; cursor: text; }
+.txt { overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); margin-top: 1px; }
+.meta .who::before { content: "→ "; }
+.meta .mand { font-family: var(--f-mono); font-size: 12px; }
+.row.done .txt { text-decoration: line-through; color: var(--muted); }
+.side { display: flex; align-items: center; gap: 4px; }
+
+.pill { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 500; cursor: pointer; background: var(--grey-bg); color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.pill.f-heute, .pill.over { background: var(--red-bg); color: var(--red); }
+.pill.f-woche { background: var(--amber-bg); color: var(--amber); }
+.pill.f-bald, .pill.f-datum { background: var(--teal-bg); color: var(--teal); }
+.pill.f-delegiert { background: var(--violet-bg); color: var(--violet); }
+.pill.f-merk { background: var(--grey-bg); color: var(--muted); font-style: italic; }
+.row.merk .txt { font-style: italic; color: var(--muted); }
+.row.star { background: var(--star-bg); box-shadow: inset 4px 0 0 var(--star); }
+.row.star:hover { background: var(--star-bg); filter: brightness(.98); }
+.row.star .txt { font-weight: 600; }
+.starbtn { border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; border-radius: 4px; color: var(--line-strong); }
+.starbtn:hover { color: var(--star); background: var(--hover); }
+.starbtn.on { color: var(--star); }
+.row.done .starbtn { visibility: hidden; }
+
+.editor { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 6px 0 4px; }
+.editor textarea { grid-column: 1 / -1; min-height: 60px; }
+.editor .full { grid-column: 1 / -1; }
+.editor .btns { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.editor .btns .danger { margin-left: auto; }
+.editor label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); min-width: 0; }
+@media (max-width: 600px) { .editor { grid-template-columns: 1fr 1fr; } .editor .w-sonst { grid-column: 1 / -1; } }
+
+.state { background: var(--paper); border: 1px dashed var(--line-strong); border-radius: 10px; padding: 28px 20px; text-align: center; color: var(--muted); }
+.state strong { display: block; color: var(--ink); font: 600 17px/1.3 var(--f-display); margin-bottom: 4px; }
+.note { font-size: 13px; color: var(--muted); }
+.note.warn { color: var(--amber); }
+.foot { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.foot q { color: var(--ink); }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--paper); padding: 9px 10px 9px 16px; border-radius: 8px; display: flex; gap: 12px; align-items: center; box-shadow: var(--shadow); font-size: 14px; z-index: 20; max-width: calc(100% - 32px); }
+.toast button { background: transparent; border: 0; color: var(--accent-soft); font-weight: 600; cursor: pointer; padding: 4px 8px; }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: up .18s ease-out; } @keyframes up { from { opacity: 0; transform: translate(-50%, 8px); } } }
+
+/* ---------- Persönlicher Bereich ---------- */
+.personal { display: grid; gap: 12px; }
+.pbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 8px; border: 1px dashed var(--line-strong); border-radius: 10px; }
+.pbar.open { border-style: solid; border-color: var(--line); background: var(--paper); }
+.pbtn { border: 0; background: transparent; font: 600 14px/1 var(--f-body); color: var(--muted); cursor: pointer; padding: 6px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; }
+.pbtn:hover { color: var(--ink); background: var(--hover); }
+.pbtn svg { width: 13px; height: 13px; }
+.pbar.open .pbtn { color: var(--ink); }
+.pbar #p-pin { width: 130px; letter-spacing: .3em; }
+.perr { color: var(--red); font-size: 13px; }
+.phint { color: var(--muted); font-size: 12px; }
+.ptabs { display: flex; gap: 2px; flex-wrap: wrap; }
+.ptabs button { border: 0; background: transparent; padding: 6px 10px; border-radius: 6px; cursor: pointer; color: var(--muted); font-size: 14px; }
+.ptabs button:hover { color: var(--ink); }
+.ptabs button[aria-selected="true"] { background: var(--green-bg); color: var(--done); font-weight: 600; }
+.pbar .lockbtn { margin-left: auto; }
+.pgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 760px) { .pgrid { grid-template-columns: 1fr; } }
+.pcol { display: grid; gap: 14px; min-width: 0; }
+.pcard { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.pcard.lesson { background: var(--green-bg); border-color: transparent; }
+.pcard h3 { font: 600 17px/1.25 var(--f-display); margin: 0; text-wrap: balance; }
+.pcard h4 { font: 600 11px/1 var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 8px 0 0; }
+.eyebrow { font: 600 11px/1.2 var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--done); }
+.kern { font: 500 19px/1.4 var(--f-display); margin: 0; max-width: 60ch; text-wrap: pretty; }
+.detail { display: grid; gap: 10px; font-size: 14.5px; }
+.detail p { margin: 0; max-width: 68ch; }
+.detail b { display: block; font: 600 11px/1.2 var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 3px; }
+.fund { color: var(--muted); font-size: 13px; }
+.detail p { white-space: pre-line; }
+.aktion { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-weight: 600; font-size: 16px; }
+.aktion mark { background: var(--amber-bg); color: var(--ink); padding: 1px 6px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.hab { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+.habs > .hab:first-child { border-top: 0; }
+.hcheck { display: flex; gap: 9px; align-items: center; cursor: pointer; min-width: 0; }
+.hcheck input { width: 20px; height: 20px; accent-color: var(--done); flex: none; margin: 0; }
+.hcheck span { overflow-wrap: anywhere; }
+.hcheck small { display: block; color: var(--muted); font-size: 12px; }
+.dots { display: flex; gap: 3px; }
+.dot { width: 14px; height: 14px; border-radius: 3px; border: 0; padding: 0; background: var(--grey-bg); cursor: pointer; }
+.dot.on { background: var(--done); }
+.dot.today { outline: 1.5px solid var(--muted); outline-offset: 1px; }
+.streak { font: 600 13px/1 var(--f-body); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 58px; text-align: right; white-space: nowrap; }
+.streak.hot { color: var(--done); }
+@media (max-width: 600px) { .hab { grid-template-columns: minmax(0, 1fr) auto auto; } .dots { grid-column: 1 / -1; order: 3; } }
+.ghd { display: flex; gap: 6px 12px; align-items: baseline; flex-wrap: wrap; }
+.ghd .btn { margin-left: auto; }
+.rate { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar7 { height: 6px; border-radius: 3px; background: var(--grey-bg); overflow: hidden; }
+.bar7 i { display: block; height: 100%; background: var(--done); }
+.why { margin: 0; color: var(--muted); font-style: italic; }
+.step { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.lbl { font: 600 11px/1 var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.pform { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--hover); padding: 10px; border-radius: 8px; }
+.pform .full { grid-column: 1 / -1; }
+.pform label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); min-width: 0; }
+@media (max-width: 600px) { .pform { grid-template-columns: 1fr; } }
+.seg3 { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 7px; overflow: hidden; }
+.seg3 button { border: 0; background: var(--paper); padding: 8px 14px; cursor: pointer; }
+.seg3 button + button { border-left: 1px solid var(--line); }
+.seg3 button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 600; }
+.rate-q { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; }
+.rate-q > span { font-size: 14px; min-width: 220px; }
+.rate-q small { font-size: 12px; }
+.seg3.rate-go button { font-weight: 600; }
+.seg3.rate-go button[data-v="sehr"] { background: var(--green-bg); color: var(--done); }
+.seg3.rate-go button[data-v="mittel"] { background: var(--amber-bg); color: var(--amber); }
+.seg3.rate-go button[data-v="wenig"] { background: var(--red-bg); color: var(--red); }
+.seg3.rate-go button:hover { filter: brightness(.95); }
+.pcard.lesson .seg3 { background: var(--paper); }
+.lern-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.lrow { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 70px; gap: 10px; align-items: center; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 8px 4px; cursor: pointer; }
+.lrow:hover { background: var(--hover); }
+.lrow .nr { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.lrow .nx { font-size: 12.5px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.vpill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--grey-bg); color: var(--muted); white-space: nowrap; }
+.vpill.v-sehr { background: var(--green-bg); color: var(--done); }
+.vpill.v-mittel { background: var(--amber-bg); color: var(--amber); }
+.vpill.v-wenig { background: var(--red-bg); color: var(--red); }
+.ov-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+.dnav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.dlong { color: var(--muted); font-size: 14px; }
+.ent { display: grid; grid-template-columns: minmax(90px, .8fr) minmax(0, 2fr) 60px 30px; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+.ent .em { font-weight: 600; overflow-wrap: anywhere; }
+.ent .et { overflow-wrap: anywhere; }
+.ent .es { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.eform { display: grid; grid-template-columns: minmax(110px, .8fr) minmax(0, 2fr) 76px auto; gap: 8px; }
+@media (max-width: 600px) {
+  .eform { grid-template-columns: 1fr 90px; }
+  .eform .etat { grid-column: 1 / -1; order: -1; }
+  .eform .btn { grid-column: 1 / -1; }
+  .ent { grid-template-columns: minmax(0, 1fr) auto 30px; }
+  .ent .em { grid-column: 1 / -1; }
+}
+.wrow { display: grid; grid-template-columns: 76px minmax(0, 1fr) 56px; gap: 8px; align-items: center; width: 100%; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line); padding: 6px 2px; cursor: pointer; }
+.wrow:hover { background: var(--hover); }
+.wrow.cur { font-weight: 600; }
+.wrow .es { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.mchip { display: inline-block; font-size: 12px; font-weight: 400; background: var(--grey-bg); border-radius: 4px; padding: 1px 6px; margin: 1px 4px 1px 0; }
+.vrow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 56px; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.vrow .es { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.link { border: 0; background: transparent; color: var(--accent); cursor: pointer; padding: 0; text-align: left; font-variant-numeric: tabular-nums; }
+/* ---------- Seiten: ToDo-Liste | Persönlich ---------- */
+.top { align-items: center; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.navt { border: 0; background: transparent; padding: 2px 6px; margin-left: -6px; border-radius: 6px; cursor: pointer; font: inherit; color: var(--ink); }
+.navt:hover { background: var(--hover); }
+.navlock { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-width: 34px; padding: 0 9px; border: 1px solid var(--line-strong); background: var(--paper); border-radius: 999px; color: var(--muted); cursor: pointer; font: 600 14px/1 var(--f-body); }
+.navlock:hover { color: var(--ink); background: var(--hover); }
+.navlock svg { width: 15px; height: 15px; flex: none; }
+.navlock .nl { display: none; }
+body[data-page="p"] .navt { color: var(--muted); }
+body[data-page="p"] .navlock { background: var(--green-bg); border-color: transparent; color: var(--done); }
+body[data-page="p"] .navlock .nl { display: inline; }
+body[data-page="p"] .todo-only { display: none !important; }
+body:not([data-page="p"]) #personal { display: none; }
+.pgate { max-width: 440px; justify-self: center; width: 100%; text-align: center; justify-items: center; padding: 26px 20px; margin-top: 10px; }
+.pgate .gate-ic { width: 44px; height: 44px; border-radius: 50%; background: var(--green-bg); color: var(--done); display: grid; place-items: center; }
+.pgate .gate-ic svg { width: 20px; height: 20px; }
+.pgate p { margin: 0; }
+.pgate .row-btns { justify-content: center; }
+.pgate #p-pin { width: 150px; letter-spacing: .3em; text-align: center; font-size: 18px; }
+/* 10 Regeln */
+.rgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.rhead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rnr { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font: 600 15px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.rhead h3 { flex: 0 1 auto; min-width: 0; }
+.rhead .rate { white-space: nowrap; margin-left: auto; }
+.rhead .rate + .btn, .rhead .addbtn + .btn { margin-left: auto; }
+.rhead .rate + .btn { margin-left: 0; }
+.regel.alldone .rnr { background: var(--done); color: var(--paper); }
+.rhead input { flex: 1; min-width: 0; }
+.pcard.regel { padding: 8px 12px; gap: 4px; }
+.regel .rhead h3 { font-size: 16px; }
+.regel .rnr { width: 26px; height: 26px; font-size: 14px; }
+.regel .habs { padding-left: 36px; }
+.hab.rhab { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px 10px; padding: 3px 0; }
+.rhab .dots { justify-content: flex-end; }
+.rhab .streak { min-width: 56px; }
+.rhab > .btn { padding: 3px 7px; }
+.rhead .btn.ghost { padding: 3px 8px; }
+.rhead .addbtn { font-size: 18px; line-height: 1; font-weight: 600; color: var(--accent); }
+.rhead .addbtn[aria-expanded="true"] { background: var(--accent-soft); }
+@media (max-width: 600px) {
+  .regel .habs { padding-left: 0; }
+  .hab.rhab { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .rhab .rt { grid-column: 1; grid-row: 1; }
+  .rhab .streak { grid-column: 2; grid-row: 1; min-width: 0; }
+  .rhab > .btn { grid-column: 3; grid-row: 1; }
+  .rhab .dots { grid-column: 1 / -1; grid-row: 2; order: 0; padding-left: 29px; justify-content: flex-start; }
+}
+.regel .radd { padding-left: 36px; padding-bottom: 4px; }
+@media (max-width: 600px) { .regel .radd { padding-left: 0; } }
+.rt { display: flex; gap: 9px; align-items: center; min-width: 0; }
+.rt input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--done); flex: none; margin: 0; cursor: pointer; }
+.titin { flex: 1; min-width: 0; border-color: transparent; background: transparent; padding: 5px 7px; margin-left: -4px; }
+.titin:hover { border-color: var(--line); }
+.titin:focus { background: var(--paper); border-color: var(--line-strong); }
+.rhab.on .titin { color: var(--done); }
+.radd { display: flex; gap: 8px; }
+.radd input { flex: 1 1 0; width: 0; min-width: 0; }
+.rgrid, .pcol > * { min-width: 0; }
+.rsum { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#coach-text { margin: 0; white-space: pre-wrap; line-height: 1.55; max-width: 68ch; }
+.pnote { width: 100%; min-height: 90px; }
+
+/* ---------- Standalone: Sync-Knopf und Einstellungsdialog ---------- */
+.syncbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: var(--paper); border-radius: 999px; padding: 4px 10px 4px 8px; font-size: 12.5px; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.syncbtn:hover { background: var(--hover); color: var(--ink); }
+.syncbtn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); flex: none; }
+.syncbtn[data-s="ok"] .dot { background: var(--done); }
+.syncbtn[data-s="busy"] .dot { background: var(--accent); animation: sdpulse 1s ease-in-out infinite; }
+.syncbtn[data-s="offline"] .dot, .syncbtn[data-s="local"] .dot { background: var(--amber); }
+.syncbtn[data-s="error"] .dot, .syncbtn[data-s="setup"] .dot { background: var(--red); }
+.syncbtn[data-s="error"] { color: var(--red); border-color: var(--red); }
+@keyframes sdpulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .syncbtn[data-s="busy"] .dot { animation: none; } }
+.top-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+#syncdlg { border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); padding: 0; width: min(620px, calc(100% - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 10px 40px rgba(10,20,40,.25); }
+#syncdlg::backdrop { background: rgba(16,20,27,.45); }
+.sd { display: grid; gap: 14px; padding: 16px 18px 20px; }
+.sd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sd-head h2 { font: 600 20px/1.2 var(--f-display); margin: 0; }
+.sd-intro { margin: 0; font-size: 14px; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
+.sd-status { font-size: 13.5px; color: var(--muted); }
+.sd-status b { color: var(--ink); }
+.sd-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 12px; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.sd-box legend { font: 600 12px/1 var(--f-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 0 6px; }
+.sd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.sd-grid label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.sd-grid label.wide { grid-column: 1 / -1; }
+.sd-grid input { color: var(--ink); font-size: 14.5px; }
+.sd-hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.sd-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sd-row label.btn { display: inline-block; }
+.sd-msg { font-size: 13px; min-height: 0; }
+.sd-msg:empty { display: none; }
+.sd-msg.err { color: var(--red); }
+.sd-msg.ok { color: var(--done); }
+.sd-confirm { background: var(--red-bg); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; }
+.sd-confirm p { margin: 0; font-size: 13.5px; }
+@media (max-width: 560px) { .sd-grid { grid-template-columns: 1fr; } .sd { padding: 14px 14px 18px; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <nav class="brand" aria-label="Seiten">
+      <h1><button type="button" class="navt" id="nav-todo" aria-current="page">ToDo-Liste</button></h1>
+      <button type="button" class="navlock" id="nav-lock" title="Persönlicher Bereich" aria-label="Persönlicher Bereich"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 7V5a3 3 0 1 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5Zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2Z"/></svg><span class="nl">Persönlich</span></button>
+    </nav>
+    <div class="top-r"><div class="stats todo-only" id="stats"></div><button type="button" class="syncbtn" id="syncbtn" data-s="idle"><span class="dot" aria-hidden="true"></span><span class="sl">…</span></button></div>
+  </div>
+
+  <section id="personal" class="personal" aria-label="Persönlicher Bereich"></section>
+
+  <form class="add nodate todo-only" id="addform" autocomplete="off">
+    <div class="lbl">Neue Aufgabe</div>
+    <input id="a-mand" list="mandlist" placeholder="Mandant" aria-label="Mandant" required>
+    <input id="a-text" placeholder="Was ist zu tun?" aria-label="Aufgabe" required>
+    <select id="a-faellig" aria-label="Fällig">
+      <option value="">ohne Termin</option>
+      <option value="heute">Heute</option>
+      <option value="woche">Diese Woche</option>
+      <option value="bald">Bald</option>
+      <option value="datum">Datum …</option>
+      <option value="delegiert">Delegiert</option>
+      <option value="merk">Merkposten</option>
+    </select>
+    <input id="a-datum" type="date" aria-label="Datum" hidden>
+    <input id="a-sonst" placeholder="Wer / Notiz" aria-label="Wer oder Notiz">
+    <button class="btn primary" type="submit">Hinzufügen</button>
+  </form>
+  <datalist id="mandlist"></datalist>
+
+  <div class="bar todo-only">
+    <input id="q" type="search" placeholder="Suchen: Aufgabe, Mandant, Person, Datum (z. B. 5.11.)" aria-label="Suchen">
+    <div class="seg" role="group" aria-label="Ansicht">
+      <button type="button" id="v-mand" data-view="mandant">Nach Mandant</button>
+      <button type="button" id="v-due" data-view="faellig">Nach Fälligkeit</button>
+    </div>
+  </div>
+  <div class="bar todo-only">
+    <div class="chips" id="chips" role="group" aria-label="Fälligkeit filtern"></div>
+    <span class="spacer"></span>
+    <label class="toggle" title="Mit ★ markierte Aufgaben bleiben bei jedem Filter und jeder Suche sichtbar"><input type="checkbox" id="staralways"> ★ immer zeigen</label>
+    <label class="toggle"><input type="checkbox" id="showdone"> Erledigte zeigen</label>
+    <button class="btn ghost" type="button" id="newmand">+ Mandant</button>
+    <button class="btn ghost" type="button" id="export">Excel-Export</button>
+  </div>
+
+  <div id="note" class="note todo-only" hidden></div>
+  <div class="list todo-only" id="list">
+    <div class="state"><strong>Liste wird geladen …</strong>Deine Mandanten und Aufgaben erscheinen hier gleich.</div>
+  </div>
+
+  <div class="foot todo-only">
+    <span><button type="button" class="btn ghost" id="syncopen2">Sync, Export &amp; Import</button></span>
+    <span id="sync"></span>
+  </div>
+</div>
+<dialog id="syncdlg" aria-labelledby="sd-title">
+  <form method="dialog" class="sd" id="sd-form" novalidate>
+    <div class="sd-head">
+      <h2 id="sd-title">Sync &amp; Daten</h2>
+      <button type="button" class="btn ghost" id="sd-close" aria-label="Schließen">✕</button>
+    </div>
+    <p class="sd-intro" id="sd-intro" hidden>Willkommen. Deine Liste liegt auf diesem Gerät. Damit sie auf allen Geräten gleich ist, verbinde sie mit deinem <b>privaten</b> GitHub-Repository – dort wird nur eine verschlüsselte Datei abgelegt. Oder nutze die App vorerst nur hier.</p>
+    <div class="sd-status" id="sd-status" role="status"></div>
+
+    <fieldset class="sd-box">
+      <legend>GitHub-Sync</legend>
+      <div class="sd-grid">
+        <label>Besitzer (GitHub-Name)<input id="sd-owner" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dein GitHub-Benutzername"></label>
+        <label>Privates Repository<input id="sd-repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="todo-daten"></label>
+        <label>Branch<input id="sd-branch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="main"></label>
+        <label>Datei im Repository<input id="sd-path" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="todo-daten.enc.json"></label>
+        <label class="wide">Zugriffstoken (fine-grained, nur dieses Repo, „Contents: Read and write“)<input id="sd-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <label class="wide">Passwort für die Verschlüsselung<input id="sd-pw" type="password" autocomplete="new-password" placeholder="mind. 10 Zeichen – auf allen Geräten gleich"></label>
+        <label class="wide">Gerätename (optional, erscheint in der Commit-Nachricht)<input id="sd-device" autocomplete="off" placeholder="z. B. Laptop, iPhone"></label>
+      </div>
+      <p class="sd-hint">Token und Passwort werden nur in diesem Browser gespeichert. Ohne das Passwort ist die Datei in GitHub nicht lesbar – und auch nicht wiederherstellbar.</p>
+      <div class="sd-row">
+        <button type="button" class="btn primary" id="sd-save">Verbinden &amp; synchronisieren</button>
+        <button type="button" class="btn" id="sd-now">Jetzt synchronisieren</button>
+        <button type="button" class="btn ghost" id="sd-local">Nur auf diesem Gerät nutzen</button>
+      </div>
+      <div class="sd-msg" id="sd-msg" role="alert"></div>
+    </fieldset>
+
+    <fieldset class="sd-box" id="sd-pwbox">
+      <legend>Passwort ändern</legend>
+      <div class="sd-grid">
+        <label>Bisheriges Passwort<input id="sd-old" type="password" autocomplete="current-password"></label>
+        <label>Neues Passwort<input id="sd-new" type="password" autocomplete="new-password"></label>
+        <label>Neues Passwort wiederholen<input id="sd-new2" type="password" autocomplete="new-password"></label>
+      </div>
+      <p class="sd-hint">Die Datei wird neu verschlüsselt. Auf den anderen Geräten danach hier das neue Passwort eintragen.</p>
+      <div class="sd-row"><button type="button" class="btn" id="sd-chpw">Passwort ändern</button></div>
+      <div class="sd-msg" id="sd-pwmsg" role="alert"></div>
+    </fieldset>
+
+    <fieldset class="sd-box">
+      <legend>Export &amp; Import (unverschlüsselt)</legend>
+      <p class="sd-hint">Der Export enthält alles – Mandanten, Aufgaben und den persönlichen Bereich – als lesbare JSON-Datei. Gut als Sicherung; nicht offen herumliegen lassen.</p>
+      <div class="sd-row">
+        <button type="button" class="btn" id="sd-export">Export herunterladen (.json)</button>
+        <label class="btn" for="sd-file">Import aus Datei …</label>
+        <input type="file" id="sd-file" accept=".json,application/json" hidden>
+      </div>
+      <div class="sd-confirm" id="sd-impconf" hidden>
+        <p id="sd-impsum"></p>
+        <div class="sd-row"><button type="button" class="btn danger" id="sd-impyes">Ja, alles ersetzen</button><button type="button" class="btn ghost" id="sd-impno">Abbrechen</button></div>
+      </div>
+      <div class="sd-msg" id="sd-impmsg" role="alert"></div>
+    </fieldset>
+
+    <fieldset class="sd-box">
+      <legend>Dieses Gerät</legend>
+      <p class="sd-hint">Abmelden löscht hier alle lokalen Daten, den Token und das Passwort. Die verschlüsselte Datei in GitHub bleibt erhalten.</p>
+      <div class="sd-row">
+        <button type="button" class="btn danger" id="sd-forget">Gerät abmelden …</button>
+        <span id="sd-forgetconf" hidden><button type="button" class="btn danger" id="sd-forgetyes">Ja, hier alles löschen</button> <button type="button" class="btn ghost" id="sd-forgetno">Abbrechen</button></span>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
+<div id="toastroot"></div>
+
+<script>
+/* ==========================================================================
+   Speicher- und Sync-Schicht der Standalone-Version
+   - bildet die kleine Datenbank-API nach, die die App aus claude.ai kennt
+     (collection().onSnapshot/add/doc(), doc().set/update/delete/onSnapshot)
+   - hält alles lokal im Browser (localStorage) → funktioniert offline
+   - synchronisiert verschlüsselt (AES-256-GCM, Schlüssel per PBKDF2 aus dem
+     Passwort) mit einer Datei in einem privaten GitHub-Repository
+   - Zusammenführen pro Feld: der jüngere Zeitstempel gewinnt, Löschungen
+     werden als Grabstein gemerkt
+   ========================================================================== */
+(function () {
+  "use strict";
+  const APP = "todo-liste";
+  const K_STATE = "todo.state.v1", K_CFG = "todo.sync.cfg", K_META = "todo.sync.meta";
+  const ITER = 600000;
+  const TOMB_DAYS = 120;
+
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+  };
+  const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+  // stabile Serialisierung (sortierte Schlüssel) für Vergleiche
+  const stable = (v) => {
+    if (v === null || typeof v !== "object") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}";
+  };
+  let lastTs = 0;
+  const stamp = () => (lastTs = Math.max(Date.now(), lastTs + 1));
+  const newId = () => {
+    const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", r = crypto.getRandomValues(new Uint8Array(20));
+    return Array.from(r, (b) => a[b % 62]).join("");
+  };
+
+  /* ---------- Zustand ----------
+     st.docs["sammlung/id"] = { f: { feld: [wert, ts] }, s: ts des letzten set(), x: ts der Löschung } */
+  let st = LS.get(K_STATE, null);
+  if (!st || typeof st !== "object" || !st.docs) st = { v: 1, docs: {} };
+  for (const r of Object.values(st.docs)) for (const a of Object.values(r.f || {})) lastTs = Math.max(lastTs, a[1]);
+  let cfg = LS.get(K_CFG, null);
+  let meta = LS.get(K_META, { sha: null, etag: null, ever: false, dirty: false, last: 0 });
+  let seq = 0; // zählt lokale Änderungen
+
+  const visible = (r, k) => { const a = r.f[k]; return a && a[1] >= (r.s || 0) && a[1] > (r.x || 0); };
+  const isAlive = (r) => !!r && ((r.s || 0) > (r.x || 0) || Object.keys(r.f || {}).some((k) => visible(r, k)));
+  const viewOf = (r) => { if (!isAlive(r)) return null; const o = {}; for (const k of Object.keys(r.f)) if (visible(r, k)) o[k] = r.f[k][0]; return o; };
+
+  function mergeRec(a, b) {
+    if (!a) return clone(b); if (!b) return clone(a);
+    const r = { f: {}, s: Math.max(a.s || 0, b.s || 0), x: Math.max(a.x || 0, b.x || 0) };
+    for (const k of new Set([...Object.keys(a.f || {}), ...Object.keys(b.f || {})])) {
+      const x = a.f?.[k], y = b.f?.[k];
+      let w = !x ? y : !y ? x : x[1] > y[1] ? x : y[1] > x[1] ? y : stable(x[0]) >= stable(y[0]) ? x : y;
+      if (w[1] >= r.s && w[1] > r.x) r.f[k] = clone(w);
+    }
+    return r;
+  }
+  function mergeState(a, b) {
+    const out = { v: 1, docs: {} };
+    for (const p of new Set([...Object.keys(a.docs), ...Object.keys(b.docs)])) out.docs[p] = mergeRec(a.docs[p], b.docs[p]);
+    gc(out); return out;
+  }
+  function gc(s) {
+    const lim = Date.now() - TOMB_DAYS * 864e5;
+    for (const [p, r] of Object.entries(s.docs)) if (!isAlive(r) && (r.x || 0) < lim) delete s.docs[p];
+  }
+
+  /* ---------- Beobachter ---------- */
+  const subs = new Set();
+  let pending = new Set(), flushQueued = false;
+  const colOf = (p) => p.slice(0, p.lastIndexOf("/"));
+  function metaInfo() { return { fromCache: !!(cfg && cfg.mode === "github" && !meta.ever), hasPendingWrites: !!meta.dirty && !!(cfg && cfg.mode === "github") }; }
+  function docSnap(p) {
+    const v = viewOf(st.docs[p]), id = p.slice(p.lastIndexOf("/") + 1);
+    return { id, exists: !!v, ref: docRef(p), data: () => (v ? clone(v) : undefined), get: (k) => (v ? clone(v[k]) : undefined), metadata: metaInfo() };
+  }
+  function colSnap(c) {
+    const pre = c + "/", docs = [];
+    for (const p of Object.keys(st.docs).sort()) if (p.startsWith(pre) && !p.slice(pre.length).includes("/") && isAlive(st.docs[p])) docs.push(docSnap(p));
+    return { docs, size: docs.length, empty: !docs.length, forEach: (fn) => docs.forEach(fn), metadata: metaInfo() };
+  }
+  function emit(sub) { try { sub.cb(sub.kind === "col" ? colSnap(sub.path) : docSnap(sub.path)); } catch (e) { console.error(e); } }
+  function changed(paths) {
+    paths.forEach((p) => pending.add(p));
+    if (flushQueued) return; flushQueued = true;
+    setTimeout(() => {
+      flushQueued = false; const ps = pending; pending = new Set();
+      for (const s of subs) if (ps.has("*") || (s.kind === "col" ? [...ps].some((p) => colOf(p) === s.path) : ps.has(s.path))) emit(s);
+    }, 0);
+  }
+  const listen = (kind, path, cb) => { const s = { kind, path, cb }; subs.add(s); setTimeout(() => subs.has(s) && emit(s), 0); return () => subs.delete(s); };
+
+  /* ---------- Schreiben ---------- */
+  function persist() { if (!LS.set(K_STATE, st)) window.dispatchEvent(new CustomEvent("todo-store", { detail: { quota: true } })); }
+  function touched(p) {
+    seq++; const was = meta.dirty; meta.dirty = true; LS.set(K_META, meta); persist(); changed([p]); schedule();
+    if (!was) window.dispatchEvent(new CustomEvent("todo-sync", { detail: status }));
+  }
+  function setDoc(p, data) {
+    const ts = stamp(), old = st.docs[p], r = { f: {}, s: ts, x: old?.x || 0 };
+    for (const [k, v] of Object.entries(clone(data) || {})) if (v !== undefined) r.f[k] = [v, ts];
+    st.docs[p] = r; touched(p); return Promise.resolve();
+  }
+  const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const deepMerge = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = isObj(v) && isObj(a[k]) ? deepMerge(a[k], v) : v; return a; };
+  function updateDoc(p, patch) {
+    const r = st.docs[p];
+    if (!isAlive(r)) return Promise.reject({ code: "not_found", message: "Eintrag existiert nicht." });
+    const ts = stamp(), cur = viewOf(r);
+    for (const [k, v] of Object.entries(patch || {})) {
+      if (k.includes(".")) { // verschachteltes Feld "a.b"
+        const [top, ...rest] = k.split("."), base = clone(cur[top]) && typeof cur[top] === "object" ? clone(cur[top]) : {};
+        let o = base; rest.slice(0, -1).forEach((s) => { o = o[s] && typeof o[s] === "object" ? o[s] : (o[s] = {}); });
+        if (v === undefined) delete o[rest.at(-1)]; else o[rest.at(-1)] = clone(v);
+        r.f[top] = [base, ts]; cur[top] = base;
+      } else if (v === undefined) r.f[k] = [null, ts];
+      else if (isObj(v) && isObj(cur[k])) { const m = deepMerge(clone(cur[k]), clone(v)); r.f[k] = [m, ts]; cur[k] = m; } // verschachtelte Objekte werden zusammengeführt (wie in claude.ai)
+      else r.f[k] = [clone(v), ts];
+    }
+    touched(p); return Promise.resolve();
+  }
+  function deleteDoc(p) { const ts = stamp(); st.docs[p] = { f: {}, s: 0, x: ts }; touched(p); return Promise.resolve(); }
+
+  function docRef(p) {
+    return {
+      id: p.slice(p.lastIndexOf("/") + 1), path: p,
+      set: (d) => setDoc(p, d), update: (d) => updateDoc(p, d), delete: () => deleteDoc(p),
+      get: () => Promise.resolve(docSnap(p)),
+      onSnapshot: (cb) => listen("doc", p, cb),
+    };
+  }
+  function colRef(c) {
+    return {
+      id: c, path: c,
+      doc: (id) => docRef(c + "/" + (id || newId())),
+      add: (d) => { const r = docRef(c + "/" + newId()); return r.set(d).then(() => r); },
+      get: () => Promise.resolve(colSnap(c)),
+      onSnapshot: (cb) => listen("col", c, cb),
+    };
+  }
+  const DB = Object.freeze({ collection: colRef, doc: docRef });
+
+  /* ---------- Export / Import (unverschlüsselt) ---------- */
+  function exportData() {
+    const cols = {};
+    for (const [p, r] of Object.entries(st.docs)) { const v = viewOf(r); if (!v) continue; const c = colOf(p), id = p.slice(c.length + 1); (cols[c] ||= {})[id] = v; }
+    return { app: APP, format: 1, exportiert: new Date().toISOString(), hinweis: "Unverschlüsselter Export – sicher aufbewahren.", collections: cols };
+  }
+  function checkImport(o) {
+    if (!o || typeof o !== "object" || !o.collections || typeof o.collections !== "object") throw new Error("Das ist keine Exportdatei dieser App.");
+    const count = {};
+    for (const [c, docs] of Object.entries(o.collections)) {
+      if (!/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+)*$/.test(c) || !docs || typeof docs !== "object") throw new Error("Unerwartete Sammlung: " + c);
+      count[c] = Object.keys(docs).length;
+    }
+    return count;
+  }
+  function importData(o) {
+    checkImport(o);
+    const tx = stamp(), touchedPaths = [];
+    for (const [p, r] of Object.entries(st.docs)) if (isAlive(r)) { st.docs[p] = { f: {}, s: 0, x: tx }; touchedPaths.push(p); }
+    const ts = stamp();
+    for (const [c, docs] of Object.entries(o.collections)) for (const [id, d] of Object.entries(docs)) {
+      const p = c + "/" + id, r = { f: {}, s: ts, x: tx };
+      for (const [k, v] of Object.entries(d || {})) if (v !== undefined) r.f[k] = [v, ts];
+      st.docs[p] = r; touchedPaths.push(p);
+    }
+    seq++; meta.dirty = true; LS.set(K_META, meta); persist(); changed(["*"]); schedule(500);
+  }
+
+  /* ---------- Verschlüsselung ---------- */
+  const te = new TextEncoder(), td = new TextDecoder();
+  const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = (s) => { const bin = atob(String(s).replace(/\s+/g, "")), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+  const keyCache = new Map();
+  async function deriveKey(pw, saltB64, iter) {
+    const id = iter + "|" + saltB64 + "|" + pw;
+    if (keyCache.has(id)) return keyCache.get(id);
+    const base = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: unb64(saltB64), iterations: iter }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    keyCache.clear(); keyCache.set(id, key); return key;
+  }
+  const canZip = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+  async function pipe(u8, T) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new T("gzip"))).arrayBuffer()); }
+  const aad = (z) => te.encode(APP + "|1|AES-256-GCM|" + (z || "none"));
+  async function encryptState(state, pw, saltB64) {
+    const salt = saltB64 || b64(crypto.getRandomValues(new Uint8Array(16)));
+    const key = await deriveKey(pw, salt, ITER), iv = crypto.getRandomValues(new Uint8Array(12));
+    let data = te.encode(JSON.stringify(state)), z = null;
+    if (canZip) { data = await pipe(data, CompressionStream); z = "gzip"; }
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad(z) }, key, data));
+    return JSON.stringify({ app: APP, v: 1, alg: "AES-256-GCM", kdf: { name: "PBKDF2", hash: "SHA-256", iter: ITER, salt }, z, iv: b64(iv), data: b64(ct), geaendert: new Date().toISOString() }, null, 1);
+  }
+  async function decryptFile(text, pw) {
+    let o; try { o = JSON.parse(text); } catch { throw Object.assign(new Error("Die Datei im Repository ist keine Datei dieser App."), { code: "format" }); }
+    if (o.app !== APP || o.alg !== "AES-256-GCM" || !o.kdf) throw Object.assign(new Error("Die Datei im Repository ist keine Datei dieser App."), { code: "format" });
+    if (o.z && !canZip) throw Object.assign(new Error("Dieser Browser ist zu alt zum Entpacken."), { code: "format" });
+    const key = await deriveKey(pw, o.kdf.salt, o.kdf.iter || ITER);
+    let pt;
+    try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.iv), additionalData: aad(o.z) }, key, unb64(o.data))); }
+    catch { throw Object.assign(new Error("Das Passwort passt nicht zur Datei im Repository."), { code: "password" }); }
+    if (o.z) pt = await pipe(pt, DecompressionStream);
+    const state = JSON.parse(td.decode(pt));
+    if (!state || !state.docs) throw Object.assign(new Error("Datei ist beschädigt."), { code: "format" });
+    return { state, salt: o.kdf.salt };
+  }
+
+  /* ---------- GitHub ---------- */
+  const API = "https://api.github.com";
+  const enc = (s) => String(s).split("/").map(encodeURIComponent).join("/");
+  function gh(path, opt = {}) {
+    const h = { Accept: "application/vnd.github+json", Authorization: "Bearer " + cfg.token, ...(opt.headers || {}) };
+    return fetch(API + path, { ...opt, headers: h, cache: "no-store" });
+  }
+  function ghError(res, what) {
+    const s = res.status;
+    const msg = s === 401 ? "Token ungültig oder abgelaufen."
+      : s === 403 ? "Kein Zugriff (Token-Rechte prüfen) oder API-Limit erreicht."
+      : s === 404 ? "Repository oder Branch nicht gefunden – oder der Token darf es nicht sehen."
+      : "GitHub meldet Fehler " + s + " (" + what + ").";
+    return Object.assign(new Error(msg), { code: "http", status: s });
+  }
+  async function ghGet() {
+    const res = await gh(`/repos/${enc(cfg.owner)}/${enc(cfg.repo)}/contents/${enc(cfg.path)}?ref=${encodeURIComponent(cfg.branch)}`, { headers: meta.etag && meta.sha ? { "If-None-Match": meta.etag } : {} });
+    if (res.status === 304) return { same: true };
+    if (res.status === 404) {
+      const r2 = await gh(`/repos/${enc(cfg.owner)}/${enc(cfg.repo)}`);
+      if (!r2.ok) throw ghError(r2, "Repository");
+      return null; // Repo da, Datei noch nicht
+    }
+    if (!res.ok) throw ghError(res, "Lesen");
+    const j = await res.json();
+    let text;
+    if (j.content && j.encoding === "base64") text = td.decode(unb64(j.content));
+    else { // > 1 MB: über die Blob-API holen
+      const rb = await gh(`/repos/${enc(cfg.owner)}/${enc(cfg.repo)}/git/blobs/${j.sha}`);
+      if (!rb.ok) throw ghError(rb, "Lesen");
+      text = td.decode(unb64((await rb.json()).content));
+    }
+    return { sha: j.sha, etag: res.headers.get("ETag"), text };
+  }
+  async function ghPut(text, sha) {
+    const body = { message: "Sync " + new Date().toISOString().slice(0, 16).replace("T", " ") + (cfg.device ? " · " + cfg.device : ""), content: b64(te.encode(text)), branch: cfg.branch };
+    if (sha) body.sha = sha;
+    const res = await gh(`/repos/${enc(cfg.owner)}/${enc(cfg.repo)}/contents/${enc(cfg.path)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (res.status === 409 || res.status === 422) return { conflict: true };
+    if (!res.ok) throw ghError(res, "Schreiben");
+    const j = await res.json();
+    return { sha: j.content?.sha || null };
+  }
+  async function checkRepo(c) {
+    const res = await fetch(`${API}/repos/${enc(c.owner)}/${enc(c.repo)}`, { headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + c.token }, cache: "no-store" });
+    if (!res.ok) { const e = ghError(res, "Repository"); throw e; }
+    const j = await res.json();
+    if (!j.private) throw Object.assign(new Error("Dieses Repository ist öffentlich. Für deine Daten bitte ein privates Repository verwenden."), { code: "public" });
+    if (j.permissions && j.permissions.push === false) throw Object.assign(new Error("Der Token darf in dieses Repository nicht schreiben (Contents: Read and write fehlt)."), { code: "perm" });
+    return j;
+  }
+
+  /* ---------- Sync-Ablauf ---------- */
+  let status = { state: "idle", text: "", at: meta.last || 0 };
+  let busy = false, again = false, timer = null, salt = null, halted = null;
+  function setStatus(state, text) { status = { state, text: text || "", at: state === "ok" ? Date.now() : status.at }; window.dispatchEvent(new CustomEvent("todo-sync", { detail: status })); }
+  const syncOn = () => !!(cfg && cfg.mode === "github" && cfg.token && cfg.pw);
+  function schedule(ms) {
+    if (!syncOn()) return;
+    clearTimeout(timer); timer = setTimeout(sync, ms ?? 4000);
+  }
+  function adopt(next) {
+    const before = st, paths = [];
+    for (const p of new Set([...Object.keys(before.docs), ...Object.keys(next.docs)]))
+      if (stable(viewOf(before.docs[p])) !== stable(viewOf(next.docs[p]))) paths.push(p);
+    st = next; persist();
+    return paths;
+  }
+  async function sync() {
+    clearTimeout(timer);
+    if (!syncOn()) { setStatus("local"); return; }
+    if (halted) { setStatus("error", halted); return; }
+    if (busy) { again = true; return; }
+    if (navigator.onLine === false) { setStatus("offline"); return; }
+    busy = true; setStatus("busy");
+    const wasEver = meta.ever;
+    try {
+      for (let attempt = 0; ; attempt++) {
+        if (attempt > 4) throw new Error("Zu viele gleichzeitige Änderungen – versuche es gleich noch einmal.");
+        const startSeq = seq, remote = await ghGet();
+        if (remote && remote.same) {
+          if (!meta.dirty) break;
+          const text = await encryptState(st, cfg.pw, salt);
+          const r = await ghPut(text, meta.sha);
+          if (r.conflict) { meta.etag = null; continue; }
+          meta.sha = r.sha; meta.etag = null; if (seq === startSeq) meta.dirty = false; break;
+        }
+        let merged = st, remoteStable = null;
+        if (remote) {
+          const d = await decryptFile(remote.text, cfg.pw);
+          salt = d.salt; merged = mergeState(st, d.state); remoteStable = stable(d.state);
+        }
+        if (seq !== startSeq) continue; // während des Ladens lokal geändert → neu zusammenführen
+        const paths = adopt(merged);
+        if (paths.length) changed(paths);
+        if (remote && stable(merged) === remoteStable) { meta.sha = remote.sha; meta.etag = remote.etag; meta.dirty = false; break; }
+        const text = await encryptState(merged, cfg.pw, salt);
+        const r = await ghPut(text, remote ? remote.sha : null);
+        if (r.conflict) { meta.etag = null; continue; }
+        meta.sha = r.sha; meta.etag = null;
+        if (seq === startSeq) meta.dirty = false;
+        break;
+      }
+      meta.ever = true; meta.last = Date.now(); LS.set(K_META, meta);
+      if (!wasEver) changed(["*"]); // erste Synchronisierung: Snapshots ohne „Cache“-Kennzeichen neu ausliefern
+      setStatus("ok");
+    } catch (e) {
+      LS.set(K_META, meta);
+      if (e && (e.code === "password" || e.code === "format")) { halted = e.message; setStatus("error", e.message); }
+      else if (e instanceof TypeError || navigator.onLine === false) setStatus("offline");
+      else setStatus("error", (e && e.message) || "Synchronisierung fehlgeschlagen.");
+    } finally {
+      busy = false;
+      if (again) { again = false; schedule(800); }
+      else if (meta.dirty && syncOn() && !halted) schedule(30000);
+    }
+  }
+
+  setInterval(() => { if (document.visibilityState === "visible") sync(); }, 60000);
+  window.addEventListener("online", () => sync());
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); else if (meta.dirty) sync(); });
+
+  /* ---------- Einstellungen ---------- */
+  async function configure(c) {
+    const next = { mode: "github", owner: c.owner.trim(), repo: c.repo.trim(), branch: (c.branch || "main").trim(), path: (c.path || "todo-daten.enc.json").trim().replace(/^\/+/, ""), token: c.token.trim(), pw: c.pw, device: (c.device || "").trim() };
+    await checkRepo(next);
+    const sameTarget = cfg && cfg.mode === "github" && cfg.owner === next.owner && cfg.repo === next.repo && cfg.path === next.path && cfg.branch === next.branch;
+    if (!sameTarget) { meta.sha = null; meta.etag = null; meta.ever = false; }
+    if (!cfg || cfg.pw !== next.pw) { meta.etag = null; salt = null; }
+    cfg = next; halted = null; LS.set(K_CFG, cfg); LS.set(K_META, meta);
+    await sync();
+    return status;
+  }
+  function useLocal() { cfg = { mode: "local" }; halted = null; LS.set(K_CFG, cfg); clearTimeout(timer); setStatus("local"); changed(["*"]); }
+  async function changePassword(oldPw, newPw) {
+    if (!syncOn()) throw new Error("Sync ist nicht eingerichtet.");
+    if (oldPw !== cfg.pw) throw new Error("Das bisherige Passwort stimmt nicht.");
+    await sync(); if (status.state !== "ok") throw new Error("Vorher muss eine Synchronisierung klappen: " + (status.text || status.state));
+    for (let i = 0; i < 4; i++) {
+      const remote = await ghGet();
+      let merged = st, sha = null;
+      if (remote && !remote.same) { merged = mergeState(st, (await decryptFile(remote.text, cfg.pw)).state); sha = remote.sha; }
+      else if (remote && remote.same) sha = meta.sha;
+      const text = await encryptState(merged, newPw, null);
+      const r = await ghPut(text, sha);
+      if (r.conflict) { meta.etag = null; continue; }
+      const paths = adopt(merged); if (paths.length) changed(paths);
+      cfg.pw = newPw; salt = null; meta.sha = r.sha; meta.etag = null; meta.dirty = false; meta.last = Date.now();
+      LS.set(K_CFG, cfg); LS.set(K_META, meta); setStatus("ok"); return;
+    }
+    throw new Error("Konflikt beim Schreiben – bitte noch einmal versuchen.");
+  }
+  function forget() { try { localStorage.clear(); } catch {} location.reload(); }
+
+  /* ---------- Download (statt claude.ai „downloads“) ---------- */
+  const MIME = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", json: "application/json", csv: "text/csv" };
+  const downloads = {
+    save({ filename, data }) {
+      const ext = String(filename).split(".").pop().toLowerCase();
+      const blob = data instanceof Blob ? data : new Blob([data], { type: MIME[ext] || "application/octet-stream" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return Promise.resolve({ status: "saved" });
+    },
+  };
+
+  window.claude = Object.freeze({ use: async (n) => (n === "db" ? DB : n === "downloads" ? downloads : null) });
+  window.__store = {
+    get cfg() { return cfg ? { ...cfg, token: cfg.token ? "•••" : "", pw: cfg.pw ? "•••" : "" } : null; },
+    get rawCfg() { return cfg; },
+    get status() { return status; },
+    get meta() { return { ...meta }; },
+    configure, useLocal, changePassword, forget, sync: () => { halted = null; return sync(); },
+    exportData, importData, checkImport,
+    _state: () => st, _decrypt: decryptFile, _encrypt: encryptState,
+  };
+  setTimeout(() => { if (syncOn()) sync(); else setStatus(cfg && cfg.mode === "local" ? "local" : "setup"); }, 0);
+})();
+</script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+  const FAELLIG = [
+    ["", "ohne Termin"], ["heute", "Heute"], ["woche", "Diese Woche"], ["bald", "Bald"], ["datum", "Datum …"], ["delegiert", "Delegiert"], ["merk", "Merkposten"],
+  ];
+  const BUCKETS = [
+    { id: "jetzt", label: "Heute & überfällig" },
+    { id: "woche", label: "Diese Woche" },
+    { id: "spaeter", label: "Bald / später" },
+    { id: "ohne", label: "Ohne Termin" },
+    { id: "delegiert", label: "Delegiert" },
+    { id: "merk", label: "Merkposten" },
+  ];
+  const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+
+  const S = {
+    db: null, mand: new Map(), todos: new Map(), loadedM: false, loadedT: false, failed: false,
+    view: store.get("todo.view", "mandant"), chips: new Set(store.get("todo.chips", [])),
+    showDone: store.get("todo.showdone", false), starAlways: store.get("todo.staralways", true), q: "",
+    edit: null, draft: null, gedit: null, gdraft: null, confirmDel: false, newMand: false,
+  };
+
+  const todayISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const fmtDate = (iso) => { if (!iso) return "Datum"; const d = new Date(iso + "T12:00:00"); return WD[d.getDay()] + " " + d.getDate() + "." + (d.getMonth() + 1) + "."; };
+
+  function bucket(t) {
+    const f = t.faellig || "";
+    if (f === "delegiert") return "delegiert";
+    if (f === "merk") return "merk";
+    if (f === "heute") return "jetzt";
+    if (f === "woche") return "woche";
+    if (f === "bald") return "spaeter";
+    if (f === "datum" && t.datum) { const td = todayISO(); if (t.datum <= td) return "jetzt"; if (t.datum <= addDays(td, 7)) return "woche"; return "spaeter"; }
+    return "ohne";
+  }
+  const RANK = { jetzt: 0, woche: 1, spaeter: 2, ohne: 3, delegiert: 4, merk: 5 };
+  const MERK = "(Merkposten) ";
+  const shownText = (t) => t.faellig === "merk" && !/^\(merkposten\)/i.test(t.text || "") ? MERK + t.text : t.text;
+  const isOpen = (t) => !t.erledigt && t.faellig !== "merk";
+  function cmpTodo(a, b) {
+    if (!!a.erledigt !== !!b.erledigt) return a.erledigt ? 1 : -1;
+    if (!!a.star !== !!b.star) return a.star ? -1 : 1;
+    const r = RANK[bucket(a)] - RANK[bucket(b)]; if (r) return r;
+    if (a.datum && b.datum && a.datum !== b.datum) return a.datum < b.datum ? -1 : 1;
+    return (a.pos ?? 0) - (b.pos ?? 0) || String(a.erstellt || "").localeCompare(String(b.erstellt || ""));
+  }
+  function mandList() {
+    return [...S.mand.values()].sort((a, b) => {
+      const d = (a.sort ?? 9999) - (b.sort ?? 9999); if (d) return d;
+      return a.name.localeCompare(b.name, "de", { sensitivity: "base" });
+    });
+  }
+  function matches(t) {
+    if (t.star && !t.erledigt && S.starAlways) return true;
+    if (t.erledigt && !S.showDone) return false;
+    if (S.chips.size && !S.chips.has(bucket(t))) return false;
+    if (S.q) {
+      const m = S.mand.get(t.mandant);
+      const hay = [t.text, t.sonstiges, m?.name, dateWords(t)].join(" ").toLowerCase();
+      if (!S.q.split(/\s+/).every((w) => hay.includes(w))) return false;
+    }
+    return true;
+  }
+  const WDL = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+  const FLBL = { heute: "heute", woche: "diese woche", bald: "bald", delegiert: "delegiert", merk: "merkposten", "": "ohne termin", datum: "" };
+  function dateWords(t) {
+    const out = [FLBL[t.faellig || ""] || ""];
+    if (t.faellig === "datum" && t.datum) {
+      const d = new Date(t.datum + "T12:00:00"), dd = d.getDate(), mm = d.getMonth() + 1, yy = d.getFullYear();
+      const p = (n) => String(n).padStart(2, "0");
+      out.push(t.datum, `${dd}.${mm}.`, `${p(dd)}.${p(mm)}.`, `${dd}.${mm}.${yy}`, `${p(dd)}.${p(mm)}.${yy}`, WDL[d.getDay()], WD[d.getDay()] + " " + dd + "." + mm + ".");
+      if (t.datum < todayISO()) out.push("überfällig");
+    }
+    return out.join(" ");
+  }
+  const filtering = () => !!S.q || S.chips.size > 0;
+
+  /* ---------- Render ---------- */
+  function pillHTML(t) {
+    const f = t.faellig || "";
+    const over = f === "datum" && t.datum && t.datum < todayISO();
+    const opts = FAELLIG.map(([v, l]) => `<option value="${v}"${v === f ? " selected" : ""}>${v === "datum" && f === "datum" ? esc(fmtDate(t.datum)) : l}</option>`).join("");
+    return `<select class="pill f-${f || "none"}${over ? " over" : ""}" data-act="faellig" data-id="${t.id}" aria-label="Fälligkeit ändern">${opts}</select>`;
+  }
+  function editorHTML(t) {
+    const d = S.draft;
+    const mOpts = mandList().map((m) => `<option value="${esc(m.id)}"${m.id === d.mandant ? " selected" : ""}>${esc(m.name)}</option>`).join("");
+    const fOpts = FAELLIG.map(([v, l]) => `<option value="${v}"${v === d.faellig ? " selected" : ""}>${l.replace(" …", "")}</option>`).join("");
+    return `<div class="editor" data-editor="${t.id}">
+      <textarea id="e-text" aria-label="Aufgabe">${esc(d.text)}</textarea>
+      <label>Mandant<select id="e-mand">${mOpts}</select></label>
+      <label>Fällig<select id="e-faellig">${fOpts}</select></label>
+      <label${d.faellig === "datum" ? "" : " hidden"}>Datum<input id="e-datum" type="date" value="${esc(d.datum || "")}"></label>
+      <label class="w-sonst${d.faellig === "datum" ? "" : " full"}">Wer / Notiz<input id="e-sonst" value="${esc(d.sonstiges || "")}"></label>
+      <div class="btns">
+        <button class="btn primary" type="button" data-act="save">Speichern</button>
+        <button class="btn" type="button" data-act="cancel">Abbrechen</button>
+        ${S.confirmDel
+          ? `<button class="btn danger" type="button" data-act="delete-yes">Ja, endgültig löschen</button>`
+          : `<button class="btn danger" type="button" data-act="delete">Löschen</button>`}
+      </div></div>`;
+  }
+  function rowHTML(t, showMand) {
+    const m = S.mand.get(t.mandant);
+    const editing = S.edit === t.id;
+    const meta = [];
+    if (showMand && m) meta.push(`<span class="mand">${esc(m.name)}</span>`);
+    if (t.sonstiges) meta.push(`<span class="${t.faellig === "delegiert" ? "who" : ""}">${esc(t.sonstiges)}</span>`);
+    return `<div class="row${t.erledigt ? " done" : ""}${t.faellig === "merk" ? " merk" : ""}${t.star && !t.erledigt ? " star" : ""}" data-id="${t.id}">
+      <input type="checkbox" id="cb-${t.id}" data-act="done" data-id="${t.id}"${t.erledigt ? " checked" : ""} aria-label="Erledigt">
+      <div class="main" data-act="open" data-id="${t.id}">
+        <div class="txt">${esc(shownText(t))}</div>
+        ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
+      </div>
+      <div class="side"><button type="button" class="starbtn${t.star ? " on" : ""}" data-act="star" data-id="${t.id}" aria-pressed="${!!t.star}" title="${t.star ? "The one thing – Markierung entfernen" : "Als „the one thing“ markieren"}" aria-label="The one thing">${t.star ? "★" : "☆"}</button>${pillHTML(t)}</div>
+      ${editing ? editorHTML(t) : ""}
+    </div>`;
+  }
+  function gEditHTML(m) {
+    const d = S.gdraft;
+    const n = [...S.todos.values()].filter((t) => t.mandant === m.id).length;
+    return `<div class="gedit">
+      <input id="g-name" value="${esc(d.name)}" aria-label="Name">
+      <button class="btn primary" type="button" data-act="gsave" data-id="${esc(m.id)}">Speichern</button>
+      <button class="btn" type="button" data-act="gcancel">Abbrechen</button>
+      ${n ? `<span class="note">${n} Aufgabe${n > 1 ? "n" : ""} – zum Löschen erst leeren</span>`
+          : S.confirmDel ? `<button class="btn danger" type="button" data-act="gdelete-yes" data-id="${esc(m.id)}">Ja, Mandant löschen</button>`
+          : `<button class="btn danger" type="button" data-act="gdelete">Löschen</button>`}
+    </div>`;
+  }
+
+  function render() {
+    if (S.dragging) { S.pendingRender = true; return; }
+    // Fokus und Cursor merken, damit Live-Updates das Tippen nicht unterbrechen
+    const ae = document.activeElement; const fid = ae && ae.id && $("#list").contains(ae) ? ae.id : null;
+    let sel = null; try { if (fid && ae.selectionStart != null) sel = [ae.selectionStart, ae.selectionEnd]; } catch {}
+
+    $("#v-mand").setAttribute("aria-pressed", S.view === "mandant");
+    $("#v-due").setAttribute("aria-pressed", S.view === "faellig");
+    $("#showdone").checked = S.showDone;
+    $("#staralways").checked = S.starAlways;
+    $("#mandlist").innerHTML = mandList().map((m) => `<option value="${esc(m.name)}"></option>`).join("");
+
+    const all = [...S.todos.values()];
+    const open = all.filter((t) => !t.erledigt);
+    const cnt = {}; BUCKETS.forEach((b) => (cnt[b.id] = 0)); open.forEach((t) => cnt[bucket(t)]++);
+    $("#chips").innerHTML = BUCKETS.map((b) => `<button type="button" class="chip" data-chip="${b.id}" aria-pressed="${S.chips.has(b.id)}">${b.label} <span class="count">${cnt[b.id]}</span></button>`).join("");
+    $("#stats").innerHTML = S.loadedT ? `<span><b>${all.filter(isOpen).length}</b> offen</span><span class="hot"><b>${cnt.jetzt}</b> heute/überfällig</span><span><b>${cnt.delegiert}</b> delegiert</span>` : "";
+
+    const list = $("#list");
+    if (S.failed) { list.innerHTML = `<div class="state"><strong>Die Liste lässt sich hier nicht laden.</strong>Öffne sie in claude.ai, angemeldet mit deinem Konto. Die Einträge sind nur für dich gespeichert.</div>`; return; }
+    if (!S.loadedM || !S.loadedT) return;
+
+    let html = "";
+    if (S.newMand) {
+      html += `<div class="group"><div class="gedit">
+        <input id="n-name" placeholder="Name des Mandanten" aria-label="Name">
+        <button class="btn primary" type="button" data-act="nsave">Anlegen</button>
+        <button class="btn" type="button" data-act="ncancel">Abbrechen</button></div></div>`;
+    }
+    if (!S.mand.size && !all.length) {
+      html += `<div class="state"><strong>Noch keine Aufgaben</strong>Trag oben einen Mandanten und die erste Aufgabe ein – oder sag es mir im Chat.</div>`;
+    } else if (S.view === "mandant") {
+      let shown = 0;
+      const order = mandList();
+      for (const [mi, m] of order.entries()) {
+        const items = all.filter((t) => t.mandant === m.id && matches(t)).sort(cmpTodo);
+        if (filtering() && !items.length && S.gedit !== m.id) continue;
+        shown++;
+        const openN = all.filter((t) => t.mandant === m.id && isOpen(t)).length;
+        html += `<section class="group" data-mand="${esc(m.id)}">
+          <div class="ghead">
+            <span class="handle" data-drag="${esc(m.id)}" title="Ziehen, um den Mandanten zu verschieben" aria-hidden="true">⠿</span>
+            <h2>${esc(m.name)}</h2>
+            <span class="count">${openN} offen</span>
+            <span class="acts">
+              <button class="btn ghost mv" type="button" data-act="up" data-id="${esc(m.id)}" aria-label="${esc(m.name)} nach oben" title="Nach oben"${mi === 0 ? " disabled" : ""}>↑</button>
+              <button class="btn ghost mv" type="button" data-act="down" data-id="${esc(m.id)}" aria-label="${esc(m.name)} nach unten" title="Nach unten"${mi === order.length - 1 ? " disabled" : ""}>↓</button>
+              <button class="btn ghost" type="button" data-act="addto" data-id="${esc(m.id)}" aria-label="Aufgabe für ${esc(m.name)} hinzufügen">+ Aufgabe</button>
+              <button class="btn ghost" type="button" data-act="gedit" data-id="${esc(m.id)}" aria-label="${esc(m.name)} bearbeiten">Bearbeiten</button>
+            </span>
+          </div>
+          ${S.gedit === m.id ? gEditHTML(m) : ""}
+          ${items.map((t) => rowHTML(t, false)).join("") || `<div class="empty-g">Nichts offen.</div>`}
+        </section>`;
+      }
+      if (!shown) html += `<div class="state"><strong>Keine Treffer</strong>Ändere die Suche oder die Filter.</div>`;
+    } else {
+      let shown = 0;
+      for (const b of BUCKETS) {
+        if (S.chips.size && !S.chips.has(b.id) && !(S.starAlways && all.some((t) => t.star && !t.erledigt && bucket(t) === b.id))) continue;
+        const items = all.filter((t) => matches(t) && (t.erledigt ? false : bucket(t) === b.id)).sort(cmpTodo);
+        if (!items.length) continue;
+        shown++;
+        html += `<section class="group"><div class="ghead"><h2>${b.label}</h2><span class="count">${items.length}</span></div>${items.map((t) => rowHTML(t, true)).join("")}</section>`;
+      }
+      if (S.showDone) {
+        const done = all.filter((t) => t.erledigt && matches(t)).sort((a, b) => String(b.erledigtAm || "").localeCompare(String(a.erledigtAm || "")));
+        if (done.length) { shown++; html += `<section class="group"><div class="ghead"><h2>Erledigt</h2><span class="count">${done.length}</span></div>${done.map((t) => rowHTML(t, true)).join("")}</section>`; }
+      }
+      if (!shown) html += `<div class="state"><strong>Keine Treffer</strong>Ändere die Suche oder die Filter.</div>`;
+    }
+    list.innerHTML = html;
+
+    if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { if (sel) el.setSelectionRange(sel[0], sel[1]); } catch {} } }
+  }
+
+  /* ---------- Schreiben ---------- */
+  const nowISO = () => new Date().toISOString();
+  const slug = (s) => s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "mandant";
+
+  function showNote(msg, warn) { const n = $("#note"); n.textContent = msg; n.className = "note" + (warn ? " warn" : ""); n.hidden = !msg; }
+  async function write(fn) {
+    if (!S.db) { showNote("Keine Verbindung zur Liste – Änderung nicht gespeichert.", true); return false; }
+    try { await fn(); return true; }
+    catch (e) {
+      if (e && e.code === "unavailable") { await new Promise((r) => setTimeout(r, 600 + Math.random() * 600)); try { await fn(); return true; } catch {} }
+      showNote(e && e.code === "quota_exceeded" ? "Speicher voll – lösch erledigte Aufgaben, dann klappt es wieder." : "Speichern fehlgeschlagen. Bitte noch einmal versuchen.", true);
+      return false;
+    }
+  }
+  async function ensureMandant(name) {
+    name = name.trim();
+    const hit = [...S.mand.values()].find((m) => m.name.toLowerCase() === name.toLowerCase());
+    if (hit) return hit.id;
+    let id = slug(name); while (S.mand.has(id)) id += "-2";
+    const ok = await write(() => S.db.doc("mandanten/" + id).set({ name, code: "", art: "mandant", sort: Math.max(0, ...[...S.mand.values()].map((m) => m.sort || 0)) + 1, erstellt: nowISO() }));
+    return ok ? id : null;
+  }
+
+  let toastTimer;
+  function toast(msg, undo) {
+    clearTimeout(toastTimer);
+    const r = $("#toastroot");
+    r.innerHTML = `<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button type="button" id="undo">Rückgängig</button>` : ""}</div>`;
+    if (undo) $("#undo").onclick = () => { r.innerHTML = ""; undo(); };
+    toastTimer = setTimeout(() => (r.innerHTML = ""), 5000);
+  }
+
+  /* ---------- Schnelleingabe ---------- */
+  const af = $("#addform");
+  $("#a-faellig").addEventListener("change", () => {
+    const isD = $("#a-faellig").value === "datum";
+    $("#a-datum").hidden = !isD; af.classList.toggle("nodate", !isD);
+    if (isD && !$("#a-datum").value) $("#a-datum").value = todayISO();
+  });
+  let adding = false;
+  af.addEventListener("submit", (e) => { e.preventDefault(); addTask(); });
+  // Enter in jedem Feld der Schnelleingabe legt die Aufgabe an
+  af.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing || e.shiftKey) return;
+    e.preventDefault(); addTask();
+  });
+  async function addTask() {
+    if (adding) return;
+    const name = $("#a-mand").value.trim(), text = $("#a-text").value.trim();
+    if (!name) { $("#a-mand").focus(); return; }
+    if (!text) { $("#a-text").focus(); return; }
+    adding = true;
+    try { await addTaskInner(name, text); } finally { adding = false; }
+  }
+  async function addTaskInner(name, text) {
+    const mid = await ensureMandant(name); if (!mid) return;
+    const f = $("#a-faellig").value;
+    const maxPos = Math.max(0, ...[...S.todos.values()].filter((t) => t.mandant === mid).map((t) => t.pos || 0));
+    const doc = { mandant: mid, text, faellig: f, datum: f === "datum" ? $("#a-datum").value : "", sonstiges: $("#a-sonst").value.trim(), erledigt: false, pos: maxPos + 1, erstellt: nowISO(), geaendert: nowISO() };
+    if (await write(() => S.db.collection("todos").add(doc))) {
+      $("#a-text").value = ""; $("#a-sonst").value = "";
+      if (S.jumpBack) {
+        // Eingabe kam über „+ Aufgabe“ eines Mandanten: zurück zu diesem Mandanten springen
+        S.jumpBack = null; $("#a-text").blur();
+        setTimeout(() => {
+          const sec = document.querySelector('section.group[data-mand="' + CSS.escape(mid) + '"]');
+          if (sec) sec.scrollIntoView({ block: "start", behavior: "smooth" });
+        }, 150);
+      } else $("#a-text").focus();
+      toast("Aufgabe angelegt bei " + (S.mand.get(mid)?.name || name));
+    }
+  }
+
+  /* ---------- Filter ---------- */
+  let qT; $("#q").addEventListener("input", (e) => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); render(); }, 120); });
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { S.view = b.dataset.view; store.set("todo.view", S.view); render(); }));
+  $("#chips").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-chip]"); if (!c) return;
+    const id = c.dataset.chip; S.chips.has(id) ? S.chips.delete(id) : S.chips.add(id);
+    store.set("todo.chips", [...S.chips]); render();
+  });
+  $("#showdone").addEventListener("change", (e) => { S.showDone = e.target.checked; store.set("todo.showdone", S.showDone); render(); });
+  $("#staralways").addEventListener("change", (e) => { S.starAlways = e.target.checked; store.set("todo.staralways", S.starAlways); render(); });
+  $("#newmand").addEventListener("click", () => { S.newMand = true; render(); setTimeout(() => $("#n-name")?.focus(), 0); });
+
+  /* ---------- Liste: Ereignisse ---------- */
+  const list = $("#list");
+  function openEditor(id) {
+    const t = S.todos.get(id); if (!t) return;
+    S.edit = id; S.confirmDel = false; S.gedit = null;
+    S.draft = { text: t.text, mandant: t.mandant, faellig: t.faellig || "", datum: t.datum || "", sonstiges: t.sonstiges || "" };
+    render(); setTimeout(() => { const el = $("#e-text"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0);
+  }
+  function closeEditor() { S.edit = null; S.draft = null; S.confirmDel = false; render(); }
+  async function saveEditor() {
+    const id = S.edit, d = S.draft; if (!id || !d) return;
+    if (!d.text.trim()) { $("#e-text")?.focus(); return; }
+    const patch = { text: d.text.trim(), mandant: d.mandant, faellig: d.faellig, datum: d.faellig === "datum" ? (d.datum || todayISO()) : "", sonstiges: d.sonstiges.trim(), geaendert: nowISO() };
+    closeEditor();
+    await write(() => S.db.doc("todos/" + id).update(patch));
+  }
+
+  list.addEventListener("click", async (e) => {
+    const el = e.target.closest("[data-act]"); if (!el) return;
+    const act = el.dataset.act, id = el.dataset.id;
+    if (act === "star") {
+      const t = S.todos.get(id); if (!t) return;
+      const val = !t.star; S.todos.set(id, { ...t, star: val }); render();
+      await write(() => S.db.doc("todos/" + id).update({ star: val, geaendert: nowISO() }));
+    }
+    else if (act === "open") { if (S.edit !== id) openEditor(id); }
+    else if (act === "save") saveEditor();
+    else if (act === "cancel") closeEditor();
+    else if (act === "delete") { S.confirmDel = true; render(); }
+    else if (act === "delete-yes") {
+      const tid = S.edit, old = { ...S.todos.get(tid) }; delete old.id; closeEditor();
+      if (await write(() => S.db.doc("todos/" + tid).delete())) toast("Aufgabe gelöscht", () => write(() => S.db.doc("todos/" + tid).set(old)));
+    }
+    else if (act === "up" || act === "down") {
+      const ids = mandList().map((m) => m.id), i = ids.indexOf(id), j = act === "up" ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      reorder(ids);
+    }
+    else if (act === "addto") {
+      const m = S.mand.get(id); $("#a-mand").value = m ? m.name : ""; S.jumpBack = id; $("#a-text").focus(); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    else if (act === "gedit") { const m = S.mand.get(id); S.gedit = S.gedit === id ? null : id; S.confirmDel = false; S.edit = null; S.gdraft = { name: m.name, code: m.code || "", art: m.art || "mandant" }; render(); }
+    else if (act === "gcancel") { S.gedit = null; S.confirmDel = false; render(); }
+    else if (act === "gsave") {
+      const d = S.gdraft; if (!d.name.trim()) return; S.gedit = null; render();
+      await write(() => S.db.doc("mandanten/" + id).update({ name: d.name.trim(), art: d.art }));
+    }
+    else if (act === "gdelete") { S.confirmDel = true; render(); }
+    else if (act === "gdelete-yes") { S.gedit = null; S.confirmDel = false; render(); await write(() => S.db.doc("mandanten/" + id).delete()); }
+    else if (act === "ncancel") { S.newMand = false; render(); }
+    else if (act === "nsave") {
+      const name = $("#n-name").value.trim(); if (!name) { $("#n-name").focus(); return; }
+      const code = "", art = "mandant";
+      let mid = slug(name); while (S.mand.has(mid)) mid += "-2";
+      const maxSort = Math.max(0, ...[...S.mand.values()].map((m) => m.sort || 0));
+      S.newMand = false; render();
+      await write(() => S.db.doc("mandanten/" + mid).set({ name, code, art, sort: maxSort + 1, erstellt: nowISO() }));
+    }
+  });
+  list.addEventListener("change", async (e) => {
+    const el = e.target;
+    if (el.dataset.act === "done") {
+      const id = el.dataset.id, val = el.checked;
+      const ok = await write(() => S.db.doc("todos/" + id).update({ erledigt: val, erledigtAm: val ? nowISO() : "", geaendert: nowISO() }));
+      if (ok && val) toast("Erledigt: " + (S.todos.get(id)?.text || "").slice(0, 40), () => write(() => S.db.doc("todos/" + id).update({ erledigt: false, erledigtAm: "" })));
+    } else if (el.dataset.act === "faellig") {
+      const id = el.dataset.id, f = el.value;
+      if (f === "datum") { openEditor(id); S.draft.faellig = "datum"; S.draft.datum = S.draft.datum || todayISO(); render(); return; }
+      await write(() => S.db.doc("todos/" + id).update({ faellig: f, datum: "", geaendert: nowISO() }));
+    } else if (S.draft && el.id === "e-faellig") { S.draft.faellig = el.value; if (el.value === "datum" && !S.draft.datum) S.draft.datum = todayISO(); render(); }
+    else if (S.draft && el.id === "e-mand") S.draft.mandant = el.value;
+    else if (S.gdraft && el.id === "g-intern") S.gdraft.art = el.checked ? "intern" : "mandant";
+  });
+  list.addEventListener("input", (e) => {
+    const el = e.target;
+    if (S.draft) { if (el.id === "e-text") S.draft.text = el.value; if (el.id === "e-sonst") S.draft.sonstiges = el.value; if (el.id === "e-datum") S.draft.datum = el.value; }
+    if (S.gdraft) { if (el.id === "g-name") S.gdraft.name = el.value; }
+  });
+  list.addEventListener("keydown", (e) => {
+    if (S.edit && e.target.closest(".editor")) {
+      if (e.key === "Escape") { e.preventDefault(); closeEditor(); }
+      if (e.key === "Enter" && (e.target.tagName !== "TEXTAREA" || e.metaKey || e.ctrlKey || !e.shiftKey)) { if (e.target.tagName === "TEXTAREA" && e.shiftKey) return; e.preventDefault(); saveEditor(); }
+    }
+    if (e.key === "Enter" && e.target.closest(".gedit") && e.target.tagName === "INPUT" && e.target.type !== "checkbox") {
+      e.preventDefault(); e.target.closest(".gedit").querySelector(".btn.primary")?.click();
+    }
+  });
+
+  /* ---------- Reihenfolge der Mandanten ---------- */
+  const pendingSort = new Map();
+  async function reorder(ids) {
+    const changes = [];
+    ids.forEach((id, i) => { const m = S.mand.get(id); if (m && m.sort !== i + 1) { m.sort = i + 1; pendingSort.set(id, i + 1); changes.push([id, i + 1]); } });
+    render();
+    for (const [id, s] of changes) {
+      if (!(await write(() => S.db.doc("mandanten/" + id).update({ sort: s })))) break;
+    }
+    pendingSort.clear();
+  }
+
+  let drag = null;
+  function clearDrop() { list.querySelectorAll(".drop-before,.drop-after").forEach((s) => s.classList.remove("drop-before", "drop-after")); }
+  function dragMove(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (e.clientY < 70) window.scrollBy(0, -14); else if (e.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+    const secs = [...list.querySelectorAll("section.group[data-mand]")];
+    let best = null, bestDist = Infinity;
+    for (const s of secs) {
+      const r = s.getBoundingClientRect();
+      const dist = e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0;
+      if (dist < bestDist) { bestDist = dist; best = s; }
+    }
+    clearDrop(); drag.target = null;
+    if (!best || best.dataset.mand === drag.id) return;
+    const r = best.getBoundingClientRect();
+    drag.after = e.clientY > r.top + r.height / 2;
+    drag.target = best.dataset.mand;
+    best.classList.add(drag.after ? "drop-after" : "drop-before");
+  }
+  function dragEnd(e, commit) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const d = drag; drag = null;
+    d.handle.removeEventListener("pointermove", dragMove);
+    d.handle.removeEventListener("pointerup", onUp);
+    d.handle.removeEventListener("pointercancel", onCancel);
+    clearDrop(); d.sec.classList.remove("dragging"); document.body.classList.remove("is-dragging");
+    S.dragging = false;
+    if (commit && d.target) {
+      const ids = mandList().map((m) => m.id).filter((x) => x !== d.id);
+      ids.splice(ids.indexOf(d.target) + (d.after ? 1 : 0), 0, d.id);
+      reorder(ids);
+    } else if (S.pendingRender) { S.pendingRender = false; render(); }
+  }
+  const onUp = (e) => dragEnd(e, true);
+  const onCancel = (e) => dragEnd(e, false);
+  list.addEventListener("pointerdown", (e) => {
+    const h = e.target.closest("[data-drag]"); if (!h || drag) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    const sec = h.closest("section.group");
+    drag = { id: h.dataset.drag, pointerId: e.pointerId, handle: h, sec, target: null, after: false };
+    try { h.setPointerCapture(e.pointerId); } catch {}
+    S.dragging = true; S.pendingRender = false;
+    sec.classList.add("dragging"); document.body.classList.add("is-dragging");
+    h.addEventListener("pointermove", dragMove);
+    h.addEventListener("pointerup", onUp);
+    h.addEventListener("pointercancel", onCancel);
+  });
+
+  /* ---------- Excel-Export ---------- */
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = () => res(window.XLSX); s.onerror = rej; document.head.appendChild(s); });
+  }
+  $("#export").addEventListener("click", async () => {
+    const downloads = await claude.use("downloads");
+    if (!downloads) { showNote("Export ist in dieser Ansicht nicht verfügbar.", true); return; }
+    try {
+      const X = await loadXLSX();
+      const lbl = { "": "", heute: "heute", woche: "Woche", bald: "bald", delegiert: "delegiert", merk: "Merkposten", datum: "" };
+      const rows = [["Mandant", "ToDo", "fällig", "Datum", "Sonstiges", "Status", "erledigt am"]];
+      for (const m of mandList()) for (const t of [...S.todos.values()].filter((t) => t.mandant === m.id).sort(cmpTodo))
+        rows.push([m.name, shownText(t), t.faellig === "datum" ? "Datum" : lbl[t.faellig || ""], t.datum || "", t.sonstiges || "", t.erledigt ? "erledigt" : "offen", t.erledigtAm ? t.erledigtAm.slice(0, 10) : ""]);
+      const ws = X.utils.aoa_to_sheet(rows);
+      ws["!cols"] = [{ wch: 20 }, { wch: 50 }, { wch: 10 }, { wch: 11 }, { wch: 24 }, { wch: 9 }, { wch: 11 }];
+      ws["!autofilter"] = { ref: "A1:G" + rows.length };
+      const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, "ToDo");
+      const extra = window.__personal?.exportSheets?.();
+      if (extra) extra.forEach(([name, data, cols]) => { const s = X.utils.aoa_to_sheet(data); if (cols) s["!cols"] = cols; X.utils.book_append_sheet(wb, s, name); });
+      const buf = X.write(wb, { type: "array", bookType: "xlsx" });
+      await downloads.save({ filename: "ToDo-" + todayISO() + ".xlsx", data: new Uint8Array(buf) });
+    } catch (e) {
+      if (e && e.code === "declined") return;
+      showNote("Export fehlgeschlagen. Bitte später noch einmal versuchen.", true);
+    }
+  });
+
+  /* ---------- Brücke zum persönlichen Bereich ---------- */
+  window.__todo = { S, write, toast, ensureMandant, mandList };
+
+  /* ---------- Daten laden ---------- */
+  render();
+  (async () => {
+    const timer = setTimeout(() => { if (!S.loadedM || !S.loadedT) showNote("Die Liste antwortet noch nicht – prüf die Verbindung. Sie lädt automatisch weiter.", true); }, 10000);
+    const db = await claude.use("db");
+    if (!db) { clearTimeout(timer); S.failed = true; render(); return; }
+    S.db = db;
+    const fail = (e) => { clearTimeout(timer); if (e && e.code === "revoked") { S.failed = true; render(); } else showNote("Verbindung zur Liste unterbrochen. Lade die Seite neu.", true); };
+    const settle = (snap) => { if (!snap.metadata.fromCache && S.loadedM && S.loadedT) { clearTimeout(timer); showNote(""); }  };
+    db.collection("mandanten").onSnapshot((snap) => {
+      S.mand = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data(), ...(pendingSort.has(d.id) ? { sort: pendingSort.get(d.id) } : {}) }])); S.loadedM = true; settle(snap); render(); window.__personal?.refresh?.();
+    }, fail);
+    db.collection("todos").onSnapshot((snap) => {
+      S.todos = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }])); S.loadedT = true; settle(snap); render();
+    }, fail);
+  })();
+})();
+</script>
+<script>
+/* ===================== Persönlicher Bereich ===================== */
+(function () {
+  const root = document.getElementById("personal");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+  const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => iso(new Date());
+  const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
+  const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const fmt = (s) => { const d = new Date(s + "T12:00:00"); return WD[d.getDay()] + " " + d.getDate() + "." + (d.getMonth() + 1) + "."; };
+  const fmtY = (s) => { const d = new Date(s + "T12:00:00"); return d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear(); };
+  const fmtLong = (s) => new Date(s + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const now = () => new Date().toISOString();
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const num = (v) => (v == null || v === "" ? "" : Number(v).toLocaleString("de-DE", { maximumFractionDigits: 2 }));
+  const T = () => window.__todo || null;
+  const pinHash = (s) => { let x = 5381; for (const c of "todo-pin:" + s) x = ((x << 5) + x + c.charCodeAt(0)) >>> 0; return x.toString(36); };
+  const LOCK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 7V5a3 3 0 1 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5A1.5 1.5 0 0 1 11.5 15h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5Zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2Z"/></svg>';
+  const LOCK_OPEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M11 1.5A3 3 0 0 0 8 4.5V7h3.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7h2V4.5a4.5 4.5 0 0 1 9 0V5h-1.5v-.5a3 3 0 0 0-3-3Z"/></svg>';
+  const TABS = [["heute", "Heute"], ["regeln", "10 Regeln"], ["ziele", "Ziele & Gewohnheiten"], ["lektionen", "Lektionen"], ["tagebuch", "Tagebuch"]];
+  const REGELN_STD = ["Fokussiere Deine Energie", "Schütze Deine Zeit", "Trainiere Deinen Verstand", "Trainiere Deinen Körper", "Gestalte Dein Umfeld", "Interessiere Dich / sei neugierig", "Zeige Wertschätzung", "Finde Ausgeglichenheit", "Was ist wichtig, was ist genug", "Bekämpfe Deine Ängste"];
+  const VERINN = [["sehr", "Sehr"], ["mittel", "Mittel"], ["wenig", "Wenig"]];
+  const HAEUF = [["oefter", "Öfter"], ["normal", "Normal"], ["seltener", "Seltener"]];
+  const BASE = { wenig: 2, mittel: 7, sehr: 21 }, FACT = { oefter: 0.5, normal: 1, seltener: 2.5 };
+  const intervalDays = (v, h) => Math.max(1, Math.round(BASE[v] * (FACT[h] || 1)));
+
+  const P = {
+    db: null, pinHash: undefined, pinSure: false, unlocked: false, pinMode: null, pinErr: "",
+    tab: ls.get("p.tab", "heute"), lekQ: ls.get("p.lekq", ""), regeln: new Map(), radd: new Set(), ziele: new Map(), gew: new Map(), tage: new Map(), lek: new Map(),
+    day: today(), lern: null, reveal: false, rate: { v: "", h: "normal" }, heuteReveal: false, hsel: {}, verlauf: "",
+    edit: null, confirm: false, lastMand: "", coach: { text: "", busy: false, err: "" }, lastAct: Date.now(),
+  };
+
+  /* ---------- Abfragen ---------- */
+  const done = (hid, d) => !!P.tage.get(d)?.habits?.[hid];
+  function streak(hid) { let d = today(); if (!done(hid, d)) d = addDays(d, -1); let n = 0; while (done(hid, d) && n < 3650) { n++; d = addDays(d, -1); } return n; }
+  const zieleList = () => [...P.ziele.values()].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.erstellt).localeCompare(String(b.erstellt)));
+  const gewList = () => [...P.gew.values()].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.erstellt).localeCompare(String(b.erstellt)));
+  const habitsOf = (zid) => gewList().filter((h) => (zid ? h.zielId === zid : !h.regelId && (!h.zielId || !P.ziele.has(h.zielId))));
+  const regelnList = () => [...P.regeln.values()].sort((a, b) => (a.nr ?? 99) - (b.nr ?? 99) || String(a.titel).localeCompare(String(b.titel)));
+  const vorsatz = (hid, d) => P.tage.get(d)?.vorsatz?.[hid] || "";
+  function weekRate(hs) { if (!hs.length) return null; let n = 0; const t = today(); for (const h of hs) for (let i = 0; i < 7; i++) if (done(h.id, addDays(t, -i))) n++; return Math.round((n / (hs.length * 7)) * 100); }
+  const lekAll = () => [...P.lek.values()].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+  const NEU_PRO_RUNDE = 10;
+  const lekPool = () => lekAll().filter((l) => !P.lekQ || (l.quelle || "Hauptquest") === P.lekQ);
+  function lekStats() {
+    const t = today(), all = lekPool();
+    const due = all.filter((l) => l.naechste && l.naechste <= t).sort((a, b) => a.naechste.localeCompare(b.naechste));
+    return { due, neu: all.filter((l) => !l.naechste) };
+  }
+  // Zufällige, aber pro Tag feste Reihenfolge: springt nicht bei jedem Neuzeichnen, ist morgen eine andere
+  const dayHash = (id) => { let x = 2166136261; for (const c of today() + "|" + id) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return x; };
+  const byDay = (a, b) => dayHash(a.id) - dayHash(b.id);
+  function dueList() { const s = lekStats(); return [...s.due, ...s.neu.sort(byDay).slice(0, NEU_PRO_RUNDE)].sort(byDay); }
+  function allQueue() { const due = dueList(), ids = new Set(due.map((l) => l.id)), t = today(); return [...due, ...lekPool().filter((l) => !ids.has(l.id) && l.zuletzt !== t).sort(byDay)]; }
+  const mandName = (id) => (id ? T()?.S.mand.get(id)?.name || "(gelöschter Mandant)" : "ohne Mandant");
+  const mandOptions = (sel) => `<option value="">– ohne Mandant –</option>` + (T()?.mandList() || []).map((m) => `<option value="${esc(m.id)}"${m.id === sel ? " selected" : ""}>${esc(m.name)}</option>`).join("");
+
+  /* ---------- Bausteine ---------- */
+  function barHTML() {
+    if (P.unlocked) return `<div class="pbar open">
+      <nav class="ptabs" role="tablist" aria-label="Persönlicher Bereich">${TABS.map(([id, l]) => `<button type="button" role="tab" data-pact="tab" data-tab="${id}" aria-selected="${P.tab === id}">${l}</button>`).join("")}</nav>
+      <button type="button" class="btn ghost lockbtn" data-pact="lock">${LOCK.replace("<svg", '<svg width="12" height="12"')} Sperren</button></div>`;
+    if (P.pinMode) { const set = P.pinMode === "set"; return `<div class="pcard pgate">
+      <div class="gate-ic">${LOCK}</div>
+      <h3>Persönlicher Bereich</h3>
+      <p class="muted small">${set ? "Lege eine PIN fest (4–8 Ziffern). Sie schützt diese Seite." : "Gib deine PIN ein."}</p>
+      <div class="row-btns"><input id="p-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" data-nokeep>
+      <button type="button" class="btn primary" data-pact="pin-ok">${set ? "Festlegen" : "Öffnen"}</button></div>
+      ${P.pinErr ? `<span class="perr">${esc(P.pinErr)}</span>` : ""}
+      <button type="button" class="btn ghost" data-pact="pin-cancel">Zurück zur ToDo-Liste</button>
+      ${set ? "" : `<span class="phint">PIN vergessen? Sag Claude im Chat, dass er sie zurücksetzen soll.</span>`}</div>`; }
+    return "";
+  }
+
+  function habitRow(h, opts = {}) {
+    const t = today(), s = streak(h.id), r = P.regeln.get(h.regelId), z = P.ziele.get(h.zielId) || (r ? { titel: "Regel " + r.nr + " · " + r.titel } : null);
+    let dots = ""; for (let i = 13; i >= 0; i--) { const d = addDays(t, -i), on = done(h.id, d), vs = on ? vorsatz(h.id, d) : ""; dots += `<button type="button" class="dot${on ? " on" : ""}${i === 0 ? " today" : ""}" data-pact="hab-day" data-id="${h.id}" data-d="${d}" title="${esc(fmt(d) + (vs ? " – " + vs : ""))}" aria-label="${esc(h.titel)}, ${fmt(d)}: ${on ? "erledigt" : "offen"}"></button>`; }
+    return `<div class="hab">
+      <label class="hcheck"><input type="checkbox" data-pact="hab-today" data-id="${h.id}"${done(h.id, t) ? " checked" : ""}><span>${esc(h.titel)}${opts.showZiel && z ? `<small>${esc(z.titel)}</small>` : ""}</span></label>
+      <div class="dots" aria-label="Letzte 14 Tage">${dots}</div>
+      <span class="streak${s >= 3 ? " hot" : ""}" title="Serie in Tagen am Stück">${s} ${s === 1 ? "Tag" : "Tage"}</span>
+      ${opts.edit ? `<button type="button" class="btn ghost" data-pact="gew-edit" data-id="${h.id}" aria-label="${esc(h.titel)} bearbeiten">…</button>` : ""}
+    </div>${P.edit?.type === "gew" && P.edit.id === h.id ? gewForm(h) : ""}`;
+  }
+  function delBtns(kind, id) {
+    return P.confirm ? `<button type="button" class="btn danger" data-pact="${kind}-del-yes" data-id="${id}">Ja, löschen</button>` : `<button type="button" class="btn danger" data-pact="${kind}-del" data-id="${id}">Löschen</button>`;
+  }
+  function zielForm(z) {
+    const k = z ? z.id : "neu";
+    return `<div class="pform">
+      <label class="full">Ziel<input id="z-titel-${k}" value="${esc(z?.titel || "")}" placeholder="z. B. Fit bleiben trotz Prüfungssaison" data-enter="ziel-save" data-id="${k}"></label>
+      <label class="full">Warum ist mir das wichtig? (optional)<input id="z-warum-${k}" value="${esc(z?.warum || "")}" data-enter="ziel-save" data-id="${k}"></label>
+      <label class="full">Nächster konkreter Schritt<input id="z-step-${k}" value="${esc(z?.naechsterSchritt || "")}" placeholder="z. B. Laufschuhe ins Büro legen" data-enter="ziel-save" data-id="${k}"></label>
+      <div class="row-btns full"><button type="button" class="btn primary" data-pact="ziel-save" data-id="${k}">Speichern</button><button type="button" class="btn" data-pact="edit-cancel">Abbrechen</button>${z ? delBtns("ziel", z.id) : ""}</div>
+    </div>`;
+  }
+  function gewForm(h, zid) {
+    const k = h ? h.id : "neu", sel = h ? h.zielId : zid;
+    const opts = `<option value="">– ohne Ziel –</option>` + zieleList().map((z) => `<option value="${z.id}"${z.id === sel ? " selected" : ""}>${esc(z.titel)}</option>`).join("");
+    return `<div class="pform">
+      <label>Gewohnheit<input id="g-titel-${k}" value="${esc(h?.titel || "")}" placeholder="z. B. 30 Min. Bewegung" data-enter="gew-save" data-id="${k}"></label>
+      <label>Gehört zu Ziel<select id="g-ziel-${k}">${opts}</select></label>
+      <div class="row-btns full"><button type="button" class="btn primary" data-pact="gew-save" data-id="${k}">Speichern</button><button type="button" class="btn" data-pact="edit-cancel">Abbrechen</button>${h ? delBtns("gew", h.id) : ""}</div>
+    </div>`;
+  }
+  const detailHTML = (L) => `<div class="detail">${L.erklaerung ? `<p><b>${L.beispiel ? "Erklärung" : "Erläuterung"}</b>${esc(L.erklaerung)}</p>` : ""}${L.beispiel ? `<p><b>Beispiel</b>${esc(L.beispiel)}</p>` : ""}${L.fundstelle ? `<p class="fund">Fundstelle: ${esc(L.fundstelle)}</p>` : ""}</div>`;
+  function rateBlock(L, ctx) {
+    const h = P.hsel[L.id] || L.haeufigkeit || "normal";
+    return `<div class="rate-q"><span>Wie oft soll es wiederkommen?</span><div class="seg3">${HAEUF.map(([v, l]) => `<button type="button" data-pact="rate-h" data-ctx="${ctx}" data-id="${L.id}" data-v="${v}" aria-pressed="${h === v}">${l}</button>`).join("")}</div></div>
+      <div class="rate-q"><span>Wie sehr verinnerlicht? <small class="muted">(speichert, dann die nächste)</small></span><div class="seg3 rate-go">${VERINN.map(([v, l]) => `<button type="button" data-pact="rate-v" data-ctx="${ctx}" data-id="${L.id}" data-v="${v}">${l}</button>`).join("")}</div></div>`;
+  }
+  const revealLabel = (L) => (L.beispiel ? "Erklärung & Beispiel" : "Erläuterung");
+  const lekHead = (L) => `<div class="eyebrow">${esc([L.quelle || "Hauptquest", L.kategorie].filter(Boolean).join(" · "))}${L.nr ? " · Nr. " + L.nr : ""}</div>${L.kernsatz ? `<h3>${esc(L.titel)}</h3><p class="kern">${esc(L.kernsatz)}</p>` : `<p class="kern">${esc(L.titel)}</p>`}${L.aktion ? `<p class="aktion"><span class="lbl">Aktion</span><mark>${esc(L.aktion)}</mark></p>` : ""}`;
+
+  function entryForm(prefix, day) {
+    return `<div class="eform">
+      <select id="${prefix}-mand" aria-label="Mandant">${mandOptions(P.lastMand)}</select>
+      <input id="${prefix}-tat" class="etat" placeholder="Tätigkeit, z. B. Anhang geprüft" aria-label="Tätigkeit" data-entry="${prefix}" data-day="${day}">
+      <input id="${prefix}-std" inputmode="decimal" placeholder="Std." aria-label="Stunden (optional)" data-entry="${prefix}" data-day="${day}">
+      <button type="button" class="btn" data-pact="ent-add" data-prefix="${prefix}" data-day="${day}">Eintragen</button>
+    </div>`;
+  }
+  function entriesHTML(day) {
+    const e = P.tage.get(day)?.eintraege || [];
+    if (!e.length) return `<p class="muted small">Noch nichts eingetragen.</p>`;
+    return `<div>${e.map((x, i) => `<div class="ent"><span class="em">${esc(mandName(x.mandant))}</span><span class="et">${esc(x.taetigkeit || "")}</span><span class="es">${x.stunden != null ? num(x.stunden) + " h" : ""}</span><button type="button" class="btn ghost" data-pact="ent-del" data-day="${day}" data-i="${i}" aria-label="Eintrag löschen">×</button></div>`).join("")}</div>`;
+  }
+
+  /* ---------- Tabs ---------- */
+  function heuteHTML() {
+    const due = dueList(), L = due[0] || lekAll()[0], t = today();
+    const lesson = L ? `<div class="pcard lesson">${lekHead(L)}${P.heuteReveal ? detailHTML(L) : ""}${rateBlock(L, "heute")}
+      <div class="row-btns"><button type="button" class="btn" data-pact="heute-reveal">${P.heuteReveal ? "Weniger" : revealLabel(L)}</button>
+      <button type="button" class="btn primary" data-pact="lern-start"${due.length ? "" : " disabled"}>Lernrunde · ${due.length} ${due.length === 1 ? "Karte" : "Karten"}</button></div></div>`
+      : `<div class="pcard lesson"><h3>Lektionen</h3><p class="muted">Deine Lektionen werden geladen …</p></div>`;
+    const coach = `<div class="pcard"><div class="ghd"><h3>Impuls</h3><button type="button" class="btn" data-pact="coach"${P.coach.busy ? " disabled" : ""}>${P.coach.text ? "Neuer Impuls" : "Impuls holen"}</button></div>
+      <p id="coach-text" class="${P.coach.text ? "" : "muted small"}">${esc(P.coach.text || (P.coach.busy ? "Denkt nach …" : "Ein kurzer Blick auf deine Gewohnheiten, Ziele und offenen Aufgaben – mit einem konkreten Vorschlag für heute."))}</p>
+      ${P.coach.err ? `<p class="perr">${esc(P.coach.err)}</p>` : ""}</div>`;
+    const hs = gewList();
+    const habits = `<div class="pcard"><div class="ghd"><h3>Gewohnheiten heute</h3><button type="button" class="btn ghost" data-pact="tab" data-tab="ziele">Verwalten</button></div>
+      ${hs.length ? `<div class="habs">${hs.map((h) => habitRow(h, { showZiel: true })).join("")}</div>` : `<p class="muted small">Noch keine Gewohnheiten. Lege unter „Ziele & Gewohnheiten“ ein Ziel und die passenden Gewohnheiten an.</p>`}</div>`;
+    const steps = zieleList().filter((z) => z.naechsterSchritt);
+    const stepsCard = steps.length ? `<div class="pcard"><h3>Nächste Schritte</h3>${steps.map((z) => `<div class="step"><span>${esc(z.naechsterSchritt)}</span><span class="muted small">· ${esc(z.titel)}</span><button type="button" class="btn ghost" data-pact="ziel-task" data-id="${z.id}">→ als Aufgabe</button></div>`).join("")}</div>` : "";
+    const diary = `<div class="pcard"><div class="ghd"><h3>Heute gearbeitet an</h3><button type="button" class="btn ghost" data-pact="tab" data-tab="tagebuch">Tagebuch</button></div>${entriesHTML(t)}${entryForm("q", t)}</div>`;
+    return `<div class="pgrid"><div class="pcol">${lesson}</div><div class="pcol">${habits}${stepsCard}${diary}</div></div>`;
+  }
+
+  function regelHab(h) {
+    const t = today(), s = streak(h.id), on = done(h.id, t);
+    let dots = ""; for (let i = 13; i >= 0; i--) { const d = addDays(t, -i), x = done(h.id, d), vs = x ? vorsatz(h.id, d) : ""; dots += `<button type="button" class="dot${x ? " on" : ""}${i === 0 ? " today" : ""}" data-pact="hab-day" data-id="${h.id}" data-d="${d}" title="${esc(fmt(d) + (vs ? " – " + vs : ""))}" aria-label="${fmt(d)}: ${x ? "erledigt" : "offen"}"></button>`; }
+    return `<div class="hab rhab${on ? " on" : ""}">
+      <div class="rt"><input type="checkbox" data-pact="hab-today" data-id="${h.id}"${on ? " checked" : ""} aria-label="Heute erledigt"><input class="titin" id="ht-${h.id}" data-id="${h.id}" value="${esc(h.titel)}" aria-label="Vorsatz – direkt änderbar" title="Direkt überschreiben – die Serie bleibt erhalten"></div>
+      <div class="dots" aria-label="Letzte 14 Tage">${dots}</div>
+      <span class="streak${s >= 3 ? " hot" : ""}" title="Serie in Tagen am Stück">${s} ${s === 1 ? "Tag" : "Tage"}</span>
+      <button type="button" class="btn ghost" data-pact="rgew-del" data-id="${h.id}" aria-label="Gewohnheit entfernen" title="Entfernen">×</button>
+    </div>`;
+  }
+  function regelnHTML() {
+    const rs = regelnList(), t = today();
+    if (!rs.length) return `<div class="pcard"><h3>10 Regeln</h3><p class="muted small">Noch keine Regeln gespeichert.</p><div><button type="button" class="btn primary" data-pact="regeln-seed">Die 10 Regeln anlegen</button></div></div>`;
+    const all = gewList().filter((h) => P.regeln.has(h.regelId)), dn = all.filter((h) => done(h.id, t)).length;
+    const head = `<div class="pcard"><div class="rsum"><h3>10 Regeln</h3>${all.length ? `<span class="rate">Heute ${dn} von ${all.length} abgehakt</span>` : ""}</div>
+      <p class="muted small">„+“ legt eine Gewohnheit an. Den Text kannst du täglich direkt überschreiben – die Serie läuft weiter.</p></div>`;
+    const cards = rs.map((r) => {
+      const hs = gewList().filter((h) => h.regelId === r.id), d = hs.filter((h) => done(h.id, t)).length;
+      const editing = P.edit?.type === "regel" && P.edit.id === r.id, adding = P.radd.has(r.id);
+      return `<article class="pcard regel${hs.length && d === hs.length ? " alldone" : ""}">
+        <div class="rhead"><span class="rnr">${esc(r.nr ?? "")}</span>${editing
+          ? `<input id="rt-${r.id}" value="${esc(r.titel)}" aria-label="Regel umbenennen" data-enter="regel-save" data-id="${r.id}"><button type="button" class="btn primary" data-pact="regel-save" data-id="${r.id}">Speichern</button><button type="button" class="btn ghost" data-pact="edit-cancel">Abbrechen</button>`
+          : `<h3>${esc(r.titel)}</h3><button type="button" class="btn ghost addbtn" data-pact="rgew-open" data-id="${r.id}" aria-expanded="${adding}" aria-label="Gewohnheit zu ${esc(r.titel)} hinzufügen" title="Gewohnheit hinzufügen">+</button>${hs.length ? `<span class="rate">${d}/${hs.length}</span>` : ""}<button type="button" class="btn ghost" data-pact="regel-edit" data-id="${r.id}" aria-label="Regel umbenennen" title="Regel umbenennen">✎</button>`}</div>
+        ${hs.length ? `<div class="habs">${hs.map(regelHab).join("")}</div>` : ""}
+        ${adding ? `<div class="radd"><input id="rn-${r.id}" placeholder="Neue Gewohnheit, z. B. ${esc(r.nr === 4 ? "20 Min. laufen" : r.nr === 3 ? "10 Seiten lesen" : "heute konkret …")}" aria-label="Neue Gewohnheit für ${esc(r.titel)}" data-enter="rgew-add" data-id="${r.id}"><button type="button" class="btn" data-pact="rgew-add" data-id="${r.id}">Anlegen</button><button type="button" class="btn ghost" data-pact="rgew-open" data-id="${r.id}" aria-label="Schließen">✕</button></div>` : ""}
+      </article>`;
+    }).join("");
+    return `<div class="pcol">${head}<div class="rgrid">${cards}</div></div>`;
+  }
+
+  function zieleHTML() {
+    const cards = zieleList().map((z) => {
+      const hs = habitsOf(z.id), r = weekRate(hs);
+      return `<article class="pcard">
+        <div class="ghd"><h3>${esc(z.titel)}</h3>${r != null ? `<span class="rate">${r} % der letzten 7 Tage</span>` : ""}<button type="button" class="btn ghost" data-pact="ziel-edit" data-id="${z.id}">Bearbeiten</button></div>
+        ${r != null ? `<div class="bar7" aria-hidden="true"><i style="width:${r}%"></i></div>` : ""}
+        ${P.edit?.type === "ziel" && P.edit.id === z.id ? zielForm(z) : ""}
+        ${z.warum ? `<p class="why">${esc(z.warum)}</p>` : ""}
+        <div class="step"><span class="lbl">Nächster Schritt</span>${z.naechsterSchritt ? `<span>${esc(z.naechsterSchritt)}</span><button type="button" class="btn ghost" data-pact="ziel-task" data-id="${z.id}">→ als Aufgabe</button>` : `<span class="muted small">noch keiner – über „Bearbeiten“ festlegen</span>`}</div>
+        <div class="habs">${hs.map((h) => habitRow(h, { edit: true })).join("") || `<p class="muted small">Noch keine Gewohnheit für dieses Ziel.</p>`}</div>
+        ${P.edit?.type === "newgew" && P.edit.ziel === z.id ? gewForm(null, z.id) : `<div><button type="button" class="btn ghost" data-pact="gew-new" data-id="${z.id}">+ Gewohnheit</button></div>`}
+      </article>`;
+    }).join("");
+    const loose = habitsOf(null);
+    const looseCard = loose.length || P.edit?.type === "newgew" && !P.edit.ziel ? `<article class="pcard"><h3>Ohne Ziel</h3><div class="habs">${loose.map((h) => habitRow(h, { edit: true })).join("")}</div>${P.edit?.type === "newgew" && !P.edit.ziel ? gewForm(null, "") : ""}</article>` : "";
+    const intro = !P.ziele.size && !P.gew.size ? `<div class="pcard"><h3>Noch keine Ziele</h3><p class="muted small">Leg ein Ziel an, schreib den nächsten konkreten Schritt dazu und häng ein bis drei Gewohnheiten dran. Die Kästchen zeigen die letzten 14 Tage – ein Tipp auf ein Kästchen trägt einen vergessenen Tag nach.</p></div>` : "";
+    const add = P.edit?.type === "newziel" ? `<div class="pcard"><h3>Neues Ziel</h3>${zielForm(null)}</div>` : `<div class="row-btns"><button type="button" class="btn primary" data-pact="ziel-new">+ Ziel</button><button type="button" class="btn" data-pact="gew-new" data-id="">+ Gewohnheit ohne Ziel</button></div>`;
+    return `<div class="pcol">${intro}${cards}${looseCard}${add}</div>`;
+  }
+
+  function lektionenHTML() {
+    if (P.lern) {
+      const id = P.lern.queue[P.lern.i], L = id && P.lek.get(id);
+      if (!L) {
+        return `<div class="pcard"><h3>Runde fertig</h3><p>${P.lern.done ? `${P.lern.done} ${P.lern.done === 1 ? "Lektion" : "Lektionen"} bewertet.` : "Keine Lektion bewertet."} Gut gemacht.</p>
+          <div class="row-btns"><button type="button" class="btn" data-pact="lern-all">Weitere Lektionen</button><button type="button" class="btn primary" data-pact="lern-end">Zur Übersicht</button></div></div>`;
+      }
+      return `<div class="pcard">
+        <div class="lern-top"><span>${P.lern.i + 1} von ${P.lern.queue.length}</span><button type="button" class="btn ghost" data-pact="lern-end">Runde beenden</button></div>
+        ${lekHead(L)}
+        ${P.reveal ? detailHTML(L) : ""}
+        ${rateBlock(L, "lern")}
+        <div class="row-btns"><button type="button" class="btn" data-pact="lern-reveal">${P.reveal ? "Weniger" : revealLabel(L)}</button><button type="button" class="btn ghost" data-pact="lern-skip">Überspringen</button></div>
+      </div>`;
+    }
+    const all = lekPool(), st = lekStats(), due = dueList().length, seen = all.filter((l) => l.verinnerlicht).length, t = today();
+    const quellen = [...new Set(lekAll().map((l) => l.quelle || "Hauptquest"))];
+    const gkey = (l) => (P.lekQ ? l.kategorie || "Ohne Kategorie" : l.quelle || "Hauptquest");
+    const groups = []; for (const l of all) { const k = gkey(l), g = groups.find((x) => x[0] === k); g ? g[1].push(l) : groups.push([k, [l]]); }
+    const rows = groups.map(([k, ls2]) => `<h4>${esc(k || "")}</h4>${ls2.map((l) => {
+      const v = l.verinnerlicht, lab = v ? VERINN.find((x) => x[0] === v)[1] : "Neu";
+      return `<button type="button" class="lrow" data-pact="lern-one" data-id="${l.id}"><span class="nr">${l.nr || "–"}</span><span>${esc(l.titel)}</span><span class="vpill v-${v || "neu"}">${lab}</span><span class="nx">${!l.naechste ? "neu" : l.naechste <= t ? "fällig" : fmt(l.naechste)}</span></button>`;
+    }).join("")}`).join("");
+    return `<div class="pcard"><div class="ov-head"><div><h3>Lektionen</h3><span class="muted small">${st.due.length} fällig · ${st.neu.length} neu · ${seen} von ${all.length} bewertet</span></div>
+      <div class="row-btns"><select id="lek-q" aria-label="Quelle"><option value=""${P.lekQ ? "" : " selected"}>Alle Quellen</option>${quellen.map((q) => `<option value="${esc(q)}"${q === P.lekQ ? " selected" : ""}>${esc(q)}</option>`).join("")}</select>
+      <button type="button" class="btn primary" data-pact="lern-start"${due ? "" : " disabled"}>Lernrunde starten</button><button type="button" class="btn" data-pact="lern-all">Alle durchgehen</button></div></div>
+      <p class="muted small">Eine Lernrunde bringt alle fälligen Lektionen und bis zu ${NEU_PRO_RUNDE} neue. Nach dem Lesen bewertest du, wie sehr du sie verinnerlicht hast und wie oft sie wiederkommen soll: wenig nach 2 Tagen, mittel nach einer Woche, sehr nach drei Wochen – „öfter“ halbiert, „seltener“ streckt den Abstand.</p>
+      ${rows || `<p class="muted">Noch keine Lektionen.</p>`}</div>`;
+  }
+
+  function tagebuchHTML() {
+    const d = P.day, doc = P.tage.get(d) || {}, e = doc.eintraege || [];
+    const sum = e.reduce((s, x) => s + (Number(x.stunden) || 0), 0);
+    const nav = `<div class="dnav"><button type="button" class="btn" data-pact="day-prev" aria-label="Vortag">‹</button><input type="date" id="d-date" value="${d}" aria-label="Datum" data-nokeep><button type="button" class="btn" data-pact="day-next" aria-label="Nächster Tag">›</button>${d !== today() ? `<button type="button" class="btn ghost" data-pact="day-today">Heute</button>` : ""}<span class="dlong">${fmtLong(d)}</span></div>`;
+    const dayCard = `<div class="pcard">${nav}
+      <h4>Mandanten & Tätigkeiten</h4>${entriesHTML(d)}${entryForm("d", d)}
+      <div class="row-btns small muted">${sum ? `<span>Summe Einträge: ${num(sum)} h</span>` : ""}<label>Arbeitszeit gesamt (optional) <input id="d-gesamt-${d}" data-day="${d}" inputmode="decimal" style="width:80px" value="${doc.gesamt != null ? num(doc.gesamt) : ""}"> h</label></div>
+      <label class="small muted">Notiz zum Tag<textarea id="d-notiz-${d}" data-day="${d}" class="pnote" placeholder="Was lief gut, was hat geärgert, was habe ich gelernt?">${esc(doc.notiz || "")}</textarea></label></div>`;
+    const dt = new Date(d + "T12:00:00"), mon = addDays(d, -((dt.getDay() + 6) % 7));
+    let wk = "", wsum = 0;
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(mon, i), x = P.tage.get(day), ee = x?.eintraege || [];
+      const names = [...new Set(ee.map((y) => mandName(y.mandant)))];
+      const s = ee.reduce((a, y) => a + (Number(y.stunden) || 0), 0) || Number(x?.gesamt) || 0; wsum += s;
+      wk += `<button type="button" class="wrow${day === d ? " cur" : ""}" data-pact="day-go" data-d="${day}"><span>${fmt(day)}</span><span>${names.map((n) => `<span class="mchip">${esc(n)}</span>`).join("") || (x?.notiz ? `<span class="muted small">Notiz</span>` : "")}</span><span class="es">${s ? num(s) + " h" : ""}</span></button>`;
+    }
+    const weekCard = `<div class="pcard"><div class="ghd"><h3>Woche ab ${fmt(mon)}</h3>${wsum ? `<span class="rate">${num(wsum)} h</span>` : ""}</div><div>${wk}</div></div>`;
+    let verl = "";
+    if (P.verlauf !== "") {
+      const rows = [];
+      for (const [day, x] of P.tage) for (const y of x.eintraege || []) if ((y.mandant || "") === P.verlauf) rows.push([day, y]);
+      rows.sort((a, b) => b[0].localeCompare(a[0]));
+      const vs = rows.reduce((a, r) => a + (Number(r[1].stunden) || 0), 0);
+      verl = rows.length ? `<div>${rows.map(([day, y]) => `<div class="vrow"><button type="button" class="link" data-pact="day-go" data-d="${day}">${fmtY(day)}</button><span>${esc(y.taetigkeit || "")}</span><span class="es">${y.stunden != null ? num(y.stunden) + " h" : ""}</span></div>`).join("")}</div><p class="small muted">${rows.length} Einträge${vs ? " · " + num(vs) + " h" : ""}</p>` : `<p class="muted small">Für diesen Mandanten gibt es noch keine Einträge.</p>`;
+    }
+    const verlCard = `<div class="pcard"><h3>Verlauf nach Mandant</h3><select id="d-verlauf" aria-label="Mandant für den Verlauf"><option value=""${P.verlauf === "" ? " selected" : ""} disabled>Mandant wählen …</option>${(T()?.mandList() || []).map((m) => `<option value="${esc(m.id)}"${m.id === P.verlauf ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select>${verl}</div>`;
+    return `<div class="pgrid"><div class="pcol">${dayCard}</div><div class="pcol">${weekCard}${verlCard}</div></div>`;
+  }
+
+  /* ---------- Render ---------- */
+  function render() {
+    const ae = document.activeElement, fid = ae && ae.id && root.contains(ae) ? ae.id : null;
+    let sel = null; try { if (fid && ae.selectionStart != null) sel = [ae.selectionStart, ae.selectionEnd]; } catch {}
+    const keep = {}; root.querySelectorAll("input[id]:not([type=checkbox]):not([data-nokeep]), textarea[id], select[id]").forEach((el) => (keep[el.id] = el.value));
+    paintNav();
+    let html = barHTML();
+    if (P.unlocked) html += P.tab === "regeln" ? regelnHTML() : P.tab === "ziele" ? zieleHTML() : P.tab === "lektionen" ? lektionenHTML() : P.tab === "tagebuch" ? tagebuchHTML() : heuteHTML();
+    root.innerHTML = html;
+    for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el && root.contains(el) && el.value !== v) el.value = v; }
+    if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { if (sel) el.setSelectionRange(sel[0], sel[1]); } catch {} } }
+  }
+
+  /* ---------- Schreiben ---------- */
+  const write = (fn) => (T() ? T().write(fn) : Promise.resolve(false));
+  function saveDay(day, patch, existed) { const ref = P.db.doc("tage/" + day); return write(() => (existed ? ref.update(patch) : ref.set({ datum: day, ...patch }))); }
+  function lock() { P.unlocked = false; P.pinMode = null; P.pinErr = ""; P.edit = null; P.confirm = false; P.lern = null; P.coach = { text: "", busy: false, err: "" }; if (document.body.dataset.page === "p") document.body.dataset.page = "todo"; render(); }
+  function paintNav() {
+    const b = document.getElementById("nav-lock"), pg = document.body.dataset.page === "p";
+    if (b) { b.firstElementChild.outerHTML = P.unlocked ? LOCK_OPEN : LOCK; b.setAttribute("aria-current", pg ? "page" : "false"); b.title = P.unlocked ? "Persönlicher Bereich (entsperrt)" : "Persönlicher Bereich"; }
+    document.getElementById("nav-todo")?.setAttribute("aria-current", pg ? "false" : "page");
+  }
+  function openPin() {
+    if (!P.db || P.pinHash === undefined || (P.pinHash === null && !P.pinSure)) { P.pinMode = "enter"; P.pinErr = "Einen Moment, die Einstellungen werden geladen …"; return; }
+    P.pinMode = P.pinHash ? "enter" : "set"; P.pinErr = "";
+  }
+  function setPage(pg) {
+    if (pg === "p") { document.body.dataset.page = "p"; if (!P.unlocked) openPin(); render(); window.scrollTo(0, 0); setTimeout(() => document.getElementById("p-pin")?.focus(), 0); }
+    else { document.body.dataset.page = "todo"; lock(); window.scrollTo(0, 0); }
+  }
+  document.body.dataset.page = "todo";
+  document.getElementById("nav-lock").addEventListener("click", () => setPage("p"));
+  document.getElementById("nav-todo").addEventListener("click", () => setPage("todo"));
+  function unlock() { P.unlocked = true; P.pinMode = null; P.pinErr = ""; P.lastAct = Date.now(); P.day = today(); render(); }
+
+  async function pinOk() {
+    const v = (document.getElementById("p-pin")?.value || "").trim();
+    if (P.pinMode === "set") {
+      if (!/^\d{4,8}$/.test(v)) { P.pinErr = "Bitte 4 bis 8 Ziffern."; render(); document.getElementById("p-pin")?.focus(); return; }
+      if (await write(() => P.db.doc("einstellungen/pin").set({ hash: pinHash(v), gesetzt: now() }))) { P.pinHash = pinHash(v); unlock(); }
+      return;
+    }
+    if (pinHash(v) === P.pinHash) unlock();
+    else { P.pinErr = "Falsche PIN."; render(); document.getElementById("p-pin")?.focus(); }
+  }
+
+  async function addEntry(prefix, day) {
+    const m = document.getElementById(prefix + "-mand"), t = document.getElementById(prefix + "-tat"), s = document.getElementById(prefix + "-std");
+    const tat = t.value.trim(); if (!tat) { t.focus(); return; }
+    const st = s.value.trim() ? parseFloat(s.value.replace(",", ".")) : null;
+    const doc = P.tage.get(day), existed = !!doc;
+    const arr = [...(doc?.eintraege || []), { id: uid(), mandant: m.value, taetigkeit: tat, stunden: Number.isFinite(st) ? st : null }];
+    P.lastMand = m.value; t.value = ""; s.value = "";
+    P.tage.set(day, { ...(doc || { id: day, datum: day }), eintraege: arr }); render();
+    document.getElementById(prefix + "-tat")?.focus();
+    await saveDay(day, { eintraege: arr }, existed);
+  }
+
+  async function toggleHab(hid, d, val) {
+    const doc = P.tage.get(d), existed = !!doc, h = P.gew.get(hid);
+    const vs = val && h ? { vorsatz: { [hid]: h.titel } } : {};
+    P.tage.set(d, { ...(doc || { id: d, datum: d }), habits: { ...(doc?.habits || {}), [hid]: val }, ...(vs.vorsatz ? { vorsatz: { ...(doc?.vorsatz || {}), ...vs.vorsatz } } : {}) }); render();
+    await saveDay(d, { habits: { [hid]: val }, ...vs }, existed);
+  }
+  async function saveHabTitle(hid, v) {
+    const h = P.gew.get(hid); v = v.trim(); if (!h) return;
+    if (!v) { render(); return; }
+    if (v === h.titel) return;
+    P.gew.set(hid, { ...h, titel: v }); render();
+    await write(() => P.db.doc("gewohnheiten/" + hid).update({ titel: v }));
+    const t = today(); if (done(hid, t)) await saveDay(t, { vorsatz: { [hid]: v } }, true);
+  }
+
+  async function goalToTask(z) {
+    const t = T(); if (!t || !z?.naechsterSchritt) return;
+    const mid = await t.ensureMandant("Privat"); if (!mid) return;
+    const maxPos = Math.max(0, ...[...t.S.todos.values()].filter((x) => x.mandant === mid).map((x) => x.pos || 0));
+    if (await write(() => P.db.collection("todos").add({ mandant: mid, text: z.naechsterSchritt, faellig: "woche", datum: "", sonstiges: "Ziel: " + z.titel, erledigt: false, pos: maxPos + 1, erstellt: now(), geaendert: now() })))
+      t.toast("Als Aufgabe unter Privat angelegt");
+  }
+
+  function startLern(queue) { P.lern = { queue: queue.map((l) => l.id), i: 0, done: 0 }; P.reveal = false; P.rate = { v: "", h: queue[0]?.haeufigkeit || "normal" }; P.tab = "lektionen"; ls.set("p.tab", P.tab); render(); root.scrollIntoView({ block: "start", behavior: "smooth" }); }
+  function nextLern() { P.lern.i++; P.reveal = false; const L = P.lek.get(P.lern.queue[P.lern.i]); P.rate = { v: "", h: L?.haeufigkeit || "normal" }; render(); }
+  async function rateLesson(id, v, ctx) {
+    const L = P.lek.get(id); if (!L) return;
+    const h = P.hsel[id] || L.haeufigkeit || "normal"; delete P.hsel[id];
+    const days = intervalDays(v, h);
+    const patch = { verinnerlicht: v, haeufigkeit: h, zuletzt: today(), naechste: addDays(today(), days), anzahl: (L.anzahl || 0) + 1 };
+    P.lek.set(id, { ...L, ...patch });
+    if (ctx === "lern" && P.lern) { P.lern.done++; P.lern.i++; P.reveal = false; } else P.heuteReveal = false;
+    render();
+    T()?.toast(`Gespeichert – kommt wieder am ${fmt(patch.naechste)}`);
+    await write(() => P.db.doc("lektionen/" + id).update(patch));
+  }
+
+  /* ---------- Coach ---------- */
+  function coachPrompt() {
+    const t = today(), todo = T()?.S;
+    const habits = gewList().map((h) => { let s = ""; for (let i = 13; i >= 0; i--) s += done(h.id, addDays(t, -i)) ? "x" : "."; return `- ${h.titel}${P.ziele.get(h.zielId) ? " (Ziel: " + P.ziele.get(h.zielId).titel + ")" : ""}: letzte 14 Tage ${s} (rechts = heute), Serie ${streak(h.id)}`; }).join("\n") || "- keine";
+    const goals = zieleList().map((z) => `- ${z.titel}${z.warum ? " – warum: " + z.warum : ""}${z.naechsterSchritt ? " – nächster Schritt: " + z.naechsterSchritt : " – kein nächster Schritt festgelegt"}`).join("\n") || "- keine";
+    const lline = (l) => `- ${l.titel}${l.kernsatz ? ": " + l.kernsatz : ""}${l.aktion ? " (Aktion: " + l.aktion + ")" : ""}`;
+    const weak = lekAll().filter((l) => l.verinnerlicht === "wenig").slice(0, 8).map(lline).join("\n") || "- keine";
+    const lessons = lekAll().map(lline).join("\n");
+    let open = 0, hot = 0;
+    if (todo) for (const x of todo.todos.values()) { if (x.erledigt || x.faellig === "merk") continue; open++; if (x.faellig === "heute" || (x.faellig === "datum" && x.datum && x.datum <= t)) hot++; }
+    const diary = []; for (let i = 6; i >= 0; i--) { const d = addDays(t, -i), x = P.tage.get(d); if (x?.eintraege?.length) diary.push(`- ${fmt(d)}: ` + x.eintraege.map((y) => `${mandName(y.mandant)} (${y.taetigkeit}${y.stunden ? ", " + num(y.stunden) + " h" : ""})`).join("; ")); }
+    return `Du bist ein pragmatischer persönlicher Coach für einen Wirtschaftsprüfer, der viele Mandanten parallel betreut. Heute ist ${fmtLong(t)}.
+Gib einen kurzen Impuls für heute: 3 bis 5 Sätze auf Deutsch, freundlich, aber direkt und konkret. Kein Pathos, keine Aufzählung, keine Überschrift, keine Floskeln. Sprich ihn mit „du“ an.
+Benenne, was gerade gut läuft (z. B. eine Serie), wo es hakt, und schlage genau eine kleine, heute machbare Handlung vor, die zu seinen Zielen passt und zu seiner Arbeitslast realistisch ist. Wenn es passt, greif genau eine seiner Lektionen auf und zitiere ihren Kernsatz bzw. Ratschlag wörtlich in Anführungszeichen.
+
+Ziele:
+${goals}
+
+Gewohnheiten:
+${habits}
+
+Arbeitslast: ${open} offene Aufgaben, davon ${hot} heute fällig oder überfällig.
+Tagebuch der letzten 7 Tage:
+${diary.join("\n") || "- keine Einträge"}
+
+Lektionen, die er als wenig verinnerlicht bewertet hat:
+${weak}
+
+Alle seine Lektionen (Titel: Kernsatz):
+${lessons}`;
+  }
+  async function coach() {
+    if (P.coach.busy) return;
+    const sample = await claude.use("sample");
+    if (!sample) { P.coach.err = "Der Coach ist in dieser Ansicht nicht verfügbar."; render(); return; }
+    P.coach = { text: "", busy: true, err: "" }; render();
+    try {
+      const r = await sample(coachPrompt(), { cache: false, onText: ({ text }) => { P.coach.text = text; const el = document.getElementById("coach-text"); if (el) { el.textContent = text; el.className = ""; } } });
+      P.coach.text = r.text;
+    } catch (e) {
+      if (e?.text) P.coach.text = e.text;
+      P.coach.err = e?.code === "not_granted" ? "Der Coach ist für diese Seite nicht freigegeben. Erlauben kannst du ihn in den Berechtigungen der Seite." : e?.code === "rate_limited" ? "Gerade zu viele Anfragen. Versuch es in ein paar Minuten noch einmal." : "Der Impuls konnte nicht geladen werden. Versuch es später noch einmal.";
+    }
+    P.coach.busy = false; render();
+  }
+
+  /* ---------- Ereignisse ---------- */
+  root.addEventListener("click", async (e) => {
+    const el = e.target.closest("[data-pact]"); if (!el || el.disabled) return;
+    const a = el.dataset.pact, id = el.dataset.id;
+    if (a === "hab-today") return; // Checkbox läuft über change
+    switch (a) {
+      case "pin-ok": pinOk(); break;
+      case "pin-cancel": setPage("todo"); break;
+      case "lock": setPage("todo"); break;
+      case "regeln-seed": {
+        if (P.regeln.size) return;
+        for (const [i, titel] of REGELN_STD.entries()) await write(() => P.db.doc("regeln/r" + String(i + 1).padStart(2, "0")).set({ nr: i + 1, titel, erstellt: now() }));
+        break;
+      }
+      case "regel-edit": P.edit = { type: "regel", id }; render(); setTimeout(() => { const el = document.getElementById("rt-" + id); el?.focus(); el?.select(); }, 0); break;
+      case "regel-save": {
+        const el = document.getElementById("rt-" + id), titel = (el?.value || "").trim(); if (!titel) { el?.focus(); return; }
+        const r = P.regeln.get(id); P.edit = null; if (r) P.regeln.set(id, { ...r, titel }); render();
+        await write(() => P.db.doc("regeln/" + id).update({ titel }));
+        break;
+      }
+      case "rgew-open": {
+        const open = !P.radd.has(id); open ? P.radd.add(id) : P.radd.delete(id); render();
+        if (open) setTimeout(() => document.getElementById("rn-" + id)?.focus(), 0);
+        break;
+      }
+      case "rgew-add": {
+        const el = document.getElementById("rn-" + id), titel = (el?.value || "").trim(); if (!titel) { el?.focus(); return; }
+        el.value = "";
+        await write(() => P.db.collection("gewohnheiten").doc().set({ titel, regelId: id, zielId: "", sort: Math.max(0, ...[...P.gew.values()].map((g) => g.sort || 0)) + 1, erstellt: now() }));
+        document.getElementById("rn-" + id)?.focus();
+        break;
+      }
+      case "rgew-del": {
+        const h = P.gew.get(id); if (!h) return; const old = { ...h }; delete old.id;
+        P.gew.delete(id); render();
+        if (await write(() => P.db.doc("gewohnheiten/" + id).delete())) T()?.toast("Gewohnheit entfernt", () => write(() => P.db.doc("gewohnheiten/" + id).set(old)));
+        break;
+      }
+      case "tab": P.tab = el.dataset.tab; ls.set("p.tab", P.tab); P.edit = null; P.confirm = false; render(); break;
+      case "heute-reveal": P.heuteReveal = !P.heuteReveal; render(); break;
+      case "lern-start": startLern(dueList()); break;
+      case "lern-all": startLern(allQueue()); break;
+      case "lern-one": { const L = P.lek.get(id); if (L) startLern([L]); break; }
+      case "lern-reveal": P.reveal = !P.reveal; render(); break;
+      case "lern-skip": nextLern(); break;
+      case "lern-end": P.lern = null; render(); break;
+      case "rate-v": rateLesson(id, el.dataset.v, el.dataset.ctx); break;
+      case "rate-h": P.hsel[id] = el.dataset.v; render(); break;
+      case "hab-day": toggleHab(id, el.dataset.d, !done(id, el.dataset.d)); break;
+      case "ziel-new": P.edit = { type: "newziel" }; P.confirm = false; render(); document.getElementById("z-titel-neu")?.focus(); break;
+      case "ziel-edit": P.edit = P.edit?.type === "ziel" && P.edit.id === id ? null : { type: "ziel", id }; P.confirm = false; render(); break;
+      case "gew-new": P.edit = { type: "newgew", ziel: id || "" }; P.confirm = false; render(); document.getElementById("g-titel-neu")?.focus(); break;
+      case "gew-edit": P.edit = P.edit?.type === "gew" && P.edit.id === id ? null : { type: "gew", id }; P.confirm = false; render(); break;
+      case "edit-cancel": P.edit = null; P.confirm = false; render(); break;
+      case "ziel-del": case "gew-del": P.confirm = true; render(); break;
+      case "ziel-del-yes": P.edit = null; P.confirm = false; render(); await write(() => P.db.doc("ziele/" + id).delete()); break;
+      case "gew-del-yes": P.edit = null; P.confirm = false; render(); await write(() => P.db.doc("gewohnheiten/" + id).delete()); break;
+      case "ziel-save": {
+        const titel = document.getElementById("z-titel-" + id).value.trim(); if (!titel) { document.getElementById("z-titel-" + id).focus(); return; }
+        const data = { titel, warum: document.getElementById("z-warum-" + id).value.trim(), naechsterSchritt: document.getElementById("z-step-" + id).value.trim() };
+        P.edit = null; render();
+        if (id === "neu") await write(() => P.db.collection("ziele").doc().set({ ...data, sort: Math.max(0, ...[...P.ziele.values()].map((z) => z.sort || 0)) + 1, erstellt: now() }));
+        else await write(() => P.db.doc("ziele/" + id).update(data));
+        break;
+      }
+      case "gew-save": {
+        const titel = document.getElementById("g-titel-" + id).value.trim(); if (!titel) { document.getElementById("g-titel-" + id).focus(); return; }
+        const data = { titel, zielId: document.getElementById("g-ziel-" + id).value };
+        P.edit = null; render();
+        if (id === "neu") await write(() => P.db.collection("gewohnheiten").doc().set({ ...data, sort: Math.max(0, ...[...P.gew.values()].map((g) => g.sort || 0)) + 1, erstellt: now() }));
+        else await write(() => P.db.doc("gewohnheiten/" + id).update(data));
+        break;
+      }
+      case "ziel-task": goalToTask(P.ziele.get(id)); break;
+      case "ent-add": addEntry(el.dataset.prefix, el.dataset.day); break;
+      case "ent-del": {
+        const day = el.dataset.day, doc = P.tage.get(day); if (!doc) return;
+        const arr = (doc.eintraege || []).filter((_, i) => i !== Number(el.dataset.i)); const removed = (doc.eintraege || [])[Number(el.dataset.i)];
+        P.tage.set(day, { ...doc, eintraege: arr }); render();
+        if (await saveDay(day, { eintraege: arr }, true)) T()?.toast("Eintrag gelöscht", () => { const d2 = P.tage.get(day); saveDay(day, { eintraege: [...(d2?.eintraege || []), removed] }, true); });
+        break;
+      }
+      case "day-prev": P.day = addDays(P.day, -1); render(); break;
+      case "day-next": P.day = addDays(P.day, 1); render(); break;
+      case "day-today": P.day = today(); render(); break;
+      case "day-go": P.day = el.dataset.d; P.tab = "tagebuch"; ls.set("p.tab", P.tab); render(); break;
+      case "coach": coach(); break;
+    }
+  });
+  root.addEventListener("change", async (e) => {
+    const el = e.target;
+    if (el.dataset.pact === "hab-today") { toggleHab(el.dataset.id, today(), el.checked); return; }
+    if (el.classList.contains("titin")) { saveHabTitle(el.dataset.id, el.value); return; }
+    if (el.id === "d-date" && el.value) { P.day = el.value; render(); return; }
+    if (el.id === "d-verlauf") { P.verlauf = el.value; render(); return; }
+    if (el.id === "lek-q") { P.lekQ = el.value; ls.set("p.lekq", P.lekQ); render(); return; }
+    if (el.id.startsWith("d-notiz-")) { const day = el.dataset.day, doc = P.tage.get(day); if ((doc?.notiz || "") === el.value) return; P.tage.set(day, { ...(doc || { id: day, datum: day }), notiz: el.value }); await saveDay(day, { notiz: el.value }, !!doc); return; }
+    if (el.id.startsWith("d-gesamt-")) { const day = el.dataset.day, doc = P.tage.get(day), v = el.value.trim() ? parseFloat(el.value.replace(",", ".")) : null; const val = Number.isFinite(v) ? v : null; P.tage.set(day, { ...(doc || { id: day, datum: day }), gesamt: val }); await saveDay(day, { gesamt: val }, !!doc); render(); }
+  });
+  root.addEventListener("keydown", (e) => {
+    const el = e.target;
+    if (el.id === "p-pin") { if (e.key === "Enter") { e.preventDefault(); pinOk(); } if (e.key === "Escape") { P.pinMode = null; render(); } return; }
+    if (e.key === "Escape" && el.id?.startsWith("rn-")) { P.radd.delete(el.id.slice(3)); render(); return; }
+    if (el.classList.contains("titin") && e.key === "Escape") { const h = P.gew.get(el.dataset.id); if (h) el.value = h.titel; el.blur(); return; }
+    if (e.key !== "Enter" || e.isComposing) return;
+    if (el.classList.contains("titin")) { e.preventDefault(); el.blur(); return; }
+    if (el.dataset.entry) { e.preventDefault(); addEntry(el.dataset.entry, el.dataset.day); return; }
+    if (el.dataset.enter) { e.preventDefault(); root.querySelector(`[data-pact="${el.dataset.enter}"][data-id="${el.dataset.id}"]`)?.click(); }
+    if (el.id.startsWith("d-gesamt-")) { e.preventDefault(); el.blur(); }
+  });
+
+  /* ---------- Automatisch sperren ---------- */
+  document.addEventListener("visibilitychange", () => { if (document.hidden && P.unlocked) lock(); });
+  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => (P.lastAct = Date.now()), true));
+  setInterval(() => { if (P.unlocked && Date.now() - P.lastAct > 10 * 60 * 1000) lock(); }, 30000);
+
+  /* ---------- Export & Brücke ---------- */
+  window.__personal = {
+    refresh() { if (P.unlocked) render(); },
+    exportSheets() {
+      if (!P.unlocked) return null;
+      const rows = [["Datum", "Mandant", "Tätigkeit", "Stunden", "Arbeitszeit gesamt", "Notiz"]];
+      [...P.tage.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([day, x]) => {
+        const e = x.eintraege || [];
+        if (!e.length) { if (x.notiz || x.gesamt != null) rows.push([day, "", "", "", x.gesamt ?? "", x.notiz || ""]); return; }
+        e.forEach((y, i) => rows.push([day, y.mandant ? mandName(y.mandant) : "", y.taetigkeit || "", y.stunden ?? "", i === 0 ? x.gesamt ?? "" : "", i === 0 ? x.notiz || "" : ""]));
+      });
+      return [["Tagebuch", rows, [{ wch: 11 }, { wch: 20 }, { wch: 50 }, { wch: 8 }, { wch: 10 }, { wch: 60 }]]];
+    },
+  };
+
+  /* ---------- Daten ---------- */
+  render();
+  (async () => {
+    const db = await claude.use("db"); if (!db) return;
+    P.db = db;
+    db.doc("einstellungen/pin").onSnapshot((s) => {
+      P.pinHash = s.exists ? s.data().hash || null : null; if (!s.metadata.fromCache) P.pinSure = true;
+      if (P.pinMode && P.pinErr.startsWith("Einen Moment")) { P.pinMode = P.pinHash ? "enter" : "set"; P.pinErr = ""; render(); }
+    }, () => {});
+    const sub = (col, key) => db.collection(col).onSnapshot((s) => { P[key] = new Map(s.docs.map((d) => [d.id, { id: d.id, ...d.data() }])); if (P.unlocked) render(); }, () => {});
+    sub("regeln", "regeln"); sub("ziele", "ziele"); sub("gewohnheiten", "gew"); sub("tage", "tage"); sub("lektionen", "lek");
+  })();
+})();
+</script>
+<script>
+/* ---------- Standalone: Sync-Anzeige, Einstellungen, Export/Import ---------- */
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const ST = window.__store;
+  const dlg = $("#syncdlg"), btn = $("#syncbtn");
+  const hhmm = (t) => (t ? new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "");
+  const dmy = (t) => { if (!t) return ""; const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? hhmm(t) : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + hhmm(t); };
+
+  function describe(s) {
+    const c = ST.rawCfg;
+    switch (s.state) {
+      case "ok": return ["Synchronisiert " + dmy(s.at), "Synchronisiert mit <b>" + esc(c.owner + "/" + c.repo) + "</b> · zuletzt " + dmy(s.at)];
+      case "busy": return ["Synchronisiere …", "Synchronisiere mit <b>" + esc(c.owner + "/" + c.repo) + "</b> …"];
+      case "offline": return ["Offline", "Offline – Änderungen bleiben auf diesem Gerät und werden übertragen, sobald wieder Netz da ist."];
+      case "local": return ["Nur lokal", "Sync ist aus. Die Daten liegen nur in diesem Browser."];
+      case "setup": return ["Sync einrichten", "Noch nicht eingerichtet."];
+      case "error": return ["Sync-Problem", "<b>Nicht synchronisiert:</b> " + esc(s.text)];
+      default: return ["…", ""];
+    }
+  }
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function paint() {
+    const s = ST.status, [short, long] = describe(s), pend = ST.meta.dirty && s.state !== "ok" && ST.rawCfg?.mode === "github";
+    btn.dataset.s = s.state; btn.querySelector(".sl").textContent = short + (pend && s.state !== "busy" ? " · Änderungen offen" : "");
+    btn.title = long.replace(/<[^>]+>/g, "");
+    $("#sd-status").innerHTML = long;
+    const foot = $("#sync"); if (foot) foot.textContent = btn.title;
+  }
+  window.addEventListener("todo-sync", paint);
+  window.addEventListener("todo-store", (e) => { if (e.detail?.quota) msg("#sd-msg", "Der Browser-Speicher ist voll – Änderungen werden evtl. nicht lokal gesichert. Bitte exportieren.", true); });
+
+  function fill() {
+    const c = ST.rawCfg || {};
+    $("#sd-owner").value = c.owner || ""; $("#sd-repo").value = c.repo || ""; $("#sd-branch").value = c.branch || "main";
+    $("#sd-path").value = c.path || "todo-daten.enc.json"; $("#sd-token").value = c.token || ""; $("#sd-pw").value = c.pw || ""; $("#sd-device").value = c.device || "";
+    $("#sd-intro").hidden = !!ST.rawCfg; $("#sd-pwbox").hidden = c.mode !== "github";
+    $("#sd-now").hidden = c.mode !== "github";
+    ["#sd-msg", "#sd-pwmsg", "#sd-impmsg"].forEach((m) => msg(m, ""));
+    $("#sd-impconf").hidden = true; $("#sd-forgetconf").hidden = true; $("#sd-forget").hidden = false;
+    paint();
+  }
+  function open() { fill(); if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); }
+  function close() { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
+  function msg(sel, text, err) { const el = $(sel); el.textContent = text; el.className = "sd-msg" + (text ? (err ? " err" : " ok") : ""); }
+  function busy(b, on) { b.disabled = on; }
+
+  btn.addEventListener("click", open);
+  $("#syncopen2")?.addEventListener("click", open);
+  $("#sd-close").addEventListener("click", close);
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+
+  $("#sd-save").addEventListener("click", async (e) => {
+    const b = e.currentTarget, v = (id) => $(id).value;
+    if (!v("#sd-owner").trim() || !v("#sd-repo").trim() || !v("#sd-token").trim()) return msg("#sd-msg", "Bitte Besitzer, Repository und Token ausfüllen.", true);
+    if ((v("#sd-pw") || "").length < 10) return msg("#sd-msg", "Das Passwort braucht mindestens 10 Zeichen.", true);
+    busy(b, true); msg("#sd-msg", "Prüfe Zugang …");
+    try {
+      const s = await ST.configure({ owner: v("#sd-owner"), repo: v("#sd-repo"), branch: v("#sd-branch"), path: v("#sd-path"), token: v("#sd-token"), pw: v("#sd-pw"), device: v("#sd-device") });
+      if (s.state === "ok") { msg("#sd-msg", "Verbunden. Deine Daten sind verschlüsselt im Repository."); fill(); msg("#sd-msg", "Verbunden. Deine Daten sind verschlüsselt im Repository."); }
+      else msg("#sd-msg", s.text || "Gespeichert, aber die Synchronisierung hat noch nicht geklappt.", s.state === "error");
+    } catch (err) { msg("#sd-msg", err.message || String(err), true); }
+    busy(b, false);
+  });
+  $("#sd-now").addEventListener("click", async (e) => { const b = e.currentTarget; busy(b, true); await ST.sync(); busy(b, false); });
+  $("#sd-local").addEventListener("click", () => { ST.useLocal(); fill(); msg("#sd-msg", "Die App arbeitet jetzt nur auf diesem Gerät."); });
+
+  $("#sd-chpw").addEventListener("click", async (e) => {
+    const b = e.currentTarget, o = $("#sd-old").value, n = $("#sd-new").value, n2 = $("#sd-new2").value;
+    if (n.length < 10) return msg("#sd-pwmsg", "Das neue Passwort braucht mindestens 10 Zeichen.", true);
+    if (n !== n2) return msg("#sd-pwmsg", "Die beiden neuen Passwörter sind nicht gleich.", true);
+    busy(b, true); msg("#sd-pwmsg", "Verschlüssele neu …");
+    try { await ST.changePassword(o, n); $("#sd-old").value = $("#sd-new").value = $("#sd-new2").value = ""; $("#sd-pw").value = n; msg("#sd-pwmsg", "Passwort geändert. Auf den anderen Geräten jetzt das neue Passwort eintragen."); }
+    catch (err) { msg("#sd-pwmsg", err.message || String(err), true); }
+    busy(b, false);
+  });
+
+  const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
+  $("#sd-export").addEventListener("click", async () => {
+    const data = JSON.stringify(ST.exportData(), null, 1);
+    const dl = await window.claude.use("downloads");
+    await dl.save({ filename: "ToDo-Export-" + stamp() + ".json", data });
+    msg("#sd-impmsg", "Export erstellt.");
+  });
+  let pendingImport = null;
+  const NAMES = { mandanten: "Mandanten", todos: "Aufgaben", lektionen: "Lektionen", ziele: "Ziele", gewohnheiten: "Gewohnheiten", tage: "Tagebuch-Tage", einstellungen: "Einstellungen", regeln: "Regeln" };
+  $("#sd-file").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try {
+      const o = JSON.parse(await f.text()), count = ST.checkImport(o);
+      pendingImport = o;
+      const parts = Object.entries(count).map(([c, n]) => n + " " + (NAMES[c] || c));
+      $("#sd-impsum").innerHTML = "<b>" + esc(f.name) + "</b>: " + esc(parts.join(", ") || "keine Einträge") + ".<br>Der Import <b>ersetzt alle Daten</b> – hier und nach dem Sync auf allen Geräten. Vorher am besten einen Export ziehen.";
+      $("#sd-impconf").hidden = false; msg("#sd-impmsg", "");
+    } catch (err) { pendingImport = null; msg("#sd-impmsg", "Datei nicht lesbar: " + (err.message || err), true); }
+  });
+  $("#sd-impno").addEventListener("click", () => { pendingImport = null; $("#sd-impconf").hidden = true; });
+  $("#sd-impyes").addEventListener("click", () => {
+    if (!pendingImport) return;
+    try { ST.importData(pendingImport); msg("#sd-impmsg", "Import übernommen."); }
+    catch (err) { msg("#sd-impmsg", err.message || String(err), true); }
+    pendingImport = null; $("#sd-impconf").hidden = true;
+  });
+
+  $("#sd-forget").addEventListener("click", () => { $("#sd-forget").hidden = true; $("#sd-forgetconf").hidden = false; });
+  $("#sd-forgetno").addEventListener("click", () => { $("#sd-forget").hidden = false; $("#sd-forgetconf").hidden = true; });
+  $("#sd-forgetyes").addEventListener("click", () => ST.forget());
+
+  paint();
+  if (!ST.rawCfg) setTimeout(open, 300);
+
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
