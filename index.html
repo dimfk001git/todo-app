@@ -455,28 +455,45 @@ body:not([data-page="p"]) #personal { display: none; }
       <h2 id="sd-title">Sync &amp; Daten</h2>
       <button type="button" class="btn ghost" id="sd-close" aria-label="Schließen">✕</button>
     </div>
-    <p class="sd-intro" id="sd-intro" hidden>Willkommen. Deine Liste liegt auf diesem Gerät. Damit sie auf allen Geräten gleich ist, verbinde sie mit deinem <b>privaten</b> GitHub-Repository – dort wird nur eine verschlüsselte Datei abgelegt. Oder nutze die App vorerst nur hier.</p>
+    <p class="sd-intro" id="sd-intro" hidden>Willkommen. Deine Liste liegt auf diesem Gerät. Damit sie auf allen Geräten gleich ist, wird eine <b>verschlüsselte</b> Datei in deinem privaten GitHub-Repository und/oder in deinem Google Drive abgelegt. Oder nutze die App vorerst nur hier.</p>
     <div class="sd-status" id="sd-status" role="status"></div>
 
     <fieldset class="sd-box">
-      <legend>GitHub-Sync</legend>
+      <legend>Verschlüsselung</legend>
+      <div class="sd-grid">
+        <label class="wide">Sync-Passwort<input id="sd-pw" type="password" autocomplete="new-password" placeholder="mind. 10 Zeichen – auf allen Geräten gleich"></label>
+        <label class="wide">Gerätename (optional)<input id="sd-device" autocomplete="off" placeholder="z. B. Laptop, iPhone, Büro"></label>
+      </div>
+      <p class="sd-hint">Das Passwort verschlüsselt die Datei, bevor sie das Gerät verlässt. Es wird nur in diesem Browser gespeichert. Ohne Passwort ist die Datei nicht lesbar – und nicht wiederherstellbar.</p>
+    </fieldset>
+
+    <fieldset class="sd-box">
+      <legend>GitHub (optional)</legend>
       <div class="sd-grid">
         <label>Besitzer (GitHub-Name)<input id="sd-owner" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dein GitHub-Benutzername"></label>
         <label>Privates Repository<input id="sd-repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="todo-daten"></label>
         <label>Branch<input id="sd-branch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="main"></label>
         <label>Datei im Repository<input id="sd-path" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="todo-daten.enc.json"></label>
         <label class="wide">Zugriffstoken (fine-grained, nur dieses Repo, „Contents: Read and write“)<input id="sd-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
-        <label class="wide">Passwort für die Verschlüsselung<input id="sd-pw" type="password" autocomplete="new-password" placeholder="mind. 10 Zeichen – auf allen Geräten gleich"></label>
-        <label class="wide">Gerätename (optional, erscheint in der Commit-Nachricht)<input id="sd-device" autocomplete="off" placeholder="z. B. Laptop, iPhone"></label>
       </div>
-      <p class="sd-hint">Token und Passwort werden nur in diesem Browser gespeichert. Ohne das Passwort ist die Datei in GitHub nicht lesbar – und auch nicht wiederherstellbar.</p>
-      <div class="sd-row">
-        <button type="button" class="btn primary" id="sd-save">Verbinden &amp; synchronisieren</button>
-        <button type="button" class="btn" id="sd-now">Jetzt synchronisieren</button>
-        <button type="button" class="btn ghost" id="sd-local">Nur auf diesem Gerät nutzen</button>
-      </div>
-      <div class="sd-msg" id="sd-msg" role="alert"></div>
+      <p class="sd-hint">Leer lassen, wenn dieses Gerät GitHub nicht nutzen soll (z. B. weil es gesperrt ist).</p>
     </fieldset>
+
+    <fieldset class="sd-box">
+      <legend>Google Drive (optional)</legend>
+      <div class="sd-grid">
+        <label class="wide">OAuth-Client-ID aus der Google Cloud Console<input id="sd-gcid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…apps.googleusercontent.com"></label>
+      </div>
+      <p class="sd-hint">Die App sieht in deinem Drive nur ihre eigene Datei <code>todo-daten.enc.json</code>. Die Google-Anmeldung gilt etwa eine Stunde; danach genügt ein Tipp auf den Sync-Knopf.</p>
+      <div class="sd-row"><button type="button" class="btn" id="sd-glogin" hidden>Bei Google anmelden</button><span class="sd-hint" id="sd-gstate"></span></div>
+    </fieldset>
+
+    <div class="sd-row">
+      <button type="button" class="btn primary" id="sd-save">Speichern &amp; synchronisieren</button>
+      <button type="button" class="btn" id="sd-now">Jetzt synchronisieren</button>
+      <button type="button" class="btn ghost" id="sd-local">Nur auf diesem Gerät nutzen</button>
+    </div>
+    <div class="sd-msg" id="sd-msg" role="alert"></div>
 
     <fieldset class="sd-box" id="sd-pwbox">
       <legend>Passwort ändern</legend>
@@ -507,7 +524,7 @@ body:not([data-page="p"]) #personal { display: none; }
 
     <fieldset class="sd-box">
       <legend>Dieses Gerät</legend>
-      <p class="sd-hint">Abmelden löscht hier alle lokalen Daten, den Token und das Passwort. Die verschlüsselte Datei in GitHub bleibt erhalten.</p>
+      <p class="sd-hint">Abmelden löscht hier alle lokalen Daten, Token und Passwort. Die verschlüsselten Dateien in GitHub bzw. Google Drive bleiben erhalten.</p>
       <div class="sd-row">
         <button type="button" class="btn danger" id="sd-forget">Gerät abmelden …</button>
         <span id="sd-forgetconf" hidden><button type="button" class="btn danger" id="sd-forgetyes">Ja, hier alles löschen</button> <button type="button" class="btn ghost" id="sd-forgetno">Abbrechen</button></span>
@@ -590,7 +607,7 @@ body:not([data-page="p"]) #personal { display: none; }
   const subs = new Set();
   let pending = new Set(), flushQueued = false;
   const colOf = (p) => p.slice(0, p.lastIndexOf("/"));
-  function metaInfo() { return { fromCache: !!(cfg && cfg.mode === "github" && !meta.ever), hasPendingWrites: !!meta.dirty && !!(cfg && cfg.mode === "github") }; }
+  function metaInfo() { return { fromCache: !!(syncOn() && !meta.ever), hasPendingWrites: hasPending() }; }
   function docSnap(p) {
     const v = viewOf(st.docs[p]), id = p.slice(p.lastIndexOf("/") + 1);
     return { id, exists: !!v, ref: docRef(p), data: () => (v ? clone(v) : undefined), get: (k) => (v ? clone(v[k]) : undefined), metadata: metaInfo() };
@@ -614,7 +631,7 @@ body:not([data-page="p"]) #personal { display: none; }
   /* ---------- Schreiben ---------- */
   function persist() { if (!LS.set(K_STATE, st)) window.dispatchEvent(new CustomEvent("todo-store", { detail: { quota: true } })); }
   function touched(p) {
-    seq++; const was = meta.dirty; meta.dirty = true; LS.set(K_META, meta); persist(); changed([p]); schedule();
+    seq++; const was = hasPending(); meta.dirty = true; meta.dd = true; LS.set(K_META, meta); persist(); changed([p]); schedule();
     if (!was) window.dispatchEvent(new CustomEvent("todo-sync", { detail: status }));
   }
   function setDoc(p, data) {
@@ -686,7 +703,7 @@ body:not([data-page="p"]) #personal { display: none; }
       for (const [k, v] of Object.entries(d || {})) if (v !== undefined) r.f[k] = [v, ts];
       st.docs[p] = r; touchedPaths.push(p);
     }
-    seq++; meta.dirty = true; LS.set(K_META, meta); persist(); changed(["*"]); schedule(500);
+    seq++; meta.dirty = true; meta.dd = true; LS.set(K_META, meta); persist(); changed(["*"]); schedule(500);
   }
 
   /* ---------- Verschlüsselung ---------- */
@@ -699,7 +716,7 @@ body:not([data-page="p"]) #personal { display: none; }
     if (keyCache.has(id)) return keyCache.get(id);
     const base = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: unb64(saltB64), iterations: iter }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-    keyCache.clear(); keyCache.set(id, key); return key;
+    if (keyCache.size >= 4) keyCache.delete(keyCache.keys().next().value); keyCache.set(id, key); return key;
   }
   const canZip = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
   async function pipe(u8, T) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new T("gzip"))).arrayBuffer()); }
@@ -713,13 +730,13 @@ body:not([data-page="p"]) #personal { display: none; }
     return JSON.stringify({ app: APP, v: 1, alg: "AES-256-GCM", kdf: { name: "PBKDF2", hash: "SHA-256", iter: ITER, salt }, z, iv: b64(iv), data: b64(ct), geaendert: new Date().toISOString() }, null, 1);
   }
   async function decryptFile(text, pw) {
-    let o; try { o = JSON.parse(text); } catch { throw Object.assign(new Error("Die Datei im Repository ist keine Datei dieser App."), { code: "format" }); }
-    if (o.app !== APP || o.alg !== "AES-256-GCM" || !o.kdf) throw Object.assign(new Error("Die Datei im Repository ist keine Datei dieser App."), { code: "format" });
+    let o; try { o = JSON.parse(text); } catch { throw Object.assign(new Error("Die gespeicherte Datei ist keine Datei dieser App."), { code: "format" }); }
+    if (o.app !== APP || o.alg !== "AES-256-GCM" || !o.kdf) throw Object.assign(new Error("Die gespeicherte Datei ist keine Datei dieser App."), { code: "format" });
     if (o.z && !canZip) throw Object.assign(new Error("Dieser Browser ist zu alt zum Entpacken."), { code: "format" });
     const key = await deriveKey(pw, o.kdf.salt, o.kdf.iter || ITER);
     let pt;
     try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.iv), additionalData: aad(o.z) }, key, unb64(o.data))); }
-    catch { throw Object.assign(new Error("Das Passwort passt nicht zur Datei im Repository."), { code: "password" }); }
+    catch { throw Object.assign(new Error("Das Sync-Passwort passt nicht zur gespeicherten Datei."), { code: "password" }); }
     if (o.z) pt = await pipe(pt, DecompressionStream);
     const state = JSON.parse(td.decode(pt));
     if (!state || !state.docs) throw Object.assign(new Error("Datei ist beschädigt."), { code: "format" });
@@ -778,11 +795,100 @@ body:not([data-page="p"]) #personal { display: none; }
     return j;
   }
 
+  /* ---------- Google Drive ----------
+     Zugriff nur auf Dateien, die diese App selbst angelegt hat (Scope drive.file).
+     Anmeldung über Google Identity Services im Browser; das Zugriffstoken gilt ca. 1 Stunde
+     und liegt nur in sessionStorage. */
+  const DAPI = "https://www.googleapis.com/drive/v3", DUP = "https://www.googleapis.com/upload/drive/v3", DNAME = "todo-daten.enc.json";
+  const K_DTOK = "todo.drive.tok";
+  let dTok = (() => { try { const t = JSON.parse(sessionStorage.getItem(K_DTOK)); return t && t.exp > Date.now() + 60000 ? t : null; } catch { return null; } })();
+  let gisP = null, saltD = null;
+  const tokOk = () => !!(dTok && dTok.exp > Date.now() + 60000);
+  const netErr = (where) => Object.assign(new Error(where + " ist von diesem Netzwerk aus nicht erreichbar (z. B. durch eine Firmen-Firewall gesperrt)."), { code: "net" });
+  function loadGis() {
+    if (window.google?.accounts?.oauth2) return Promise.resolve();
+    if (!gisP) gisP = new Promise((res, rej) => {
+      const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+      s.onload = () => res(); s.onerror = () => { gisP = null; s.remove(); rej(netErr("Die Google-Anmeldung")); };
+      document.head.appendChild(s);
+    });
+    return gisP;
+  }
+  async function driveLogin(clientId) {
+    clientId = clientId || cfg?.drive?.clientId;
+    if (!clientId) throw new Error("Keine Google-Client-ID eingetragen.");
+    await loadGis();
+    return new Promise((res, rej) => {
+      const tc = google.accounts.oauth2.initTokenClient({
+        client_id: clientId, scope: "https://www.googleapis.com/auth/drive.file",
+        callback: (r) => {
+          if (!r || r.error || !r.access_token) return rej(Object.assign(new Error("Google-Anmeldung nicht erfolgreich" + (r?.error ? " (" + r.error + ")" : "") + "."), { code: "login" }));
+          dTok = { t: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
+          try { sessionStorage.setItem(K_DTOK, JSON.stringify(dTok)); } catch {}
+          if (cfg?.drive && !cfg.drive.ok) { cfg.drive.ok = true; LS.set(K_CFG, cfg); }
+          res(dTok.t);
+        },
+        error_callback: (e) => rej(Object.assign(new Error(e?.type === "popup_failed_to_open" ? "Das Google-Anmeldefenster wurde blockiert – bitte Pop-ups für diese Seite erlauben." : "Google-Anmeldung abgebrochen."), { code: "login" })),
+      });
+      tc.requestAccessToken({ prompt: cfg?.drive?.ok ? "" : "consent" });
+    });
+  }
+  async function dv(url, opt = {}) {
+    if (!tokOk()) throw Object.assign(new Error("Google-Anmeldung nötig."), { code: "login" });
+    let res;
+    try { res = await fetch(url, { ...opt, headers: { Authorization: "Bearer " + dTok.t, ...(opt.headers || {}) }, cache: "no-store" }); }
+    catch (e) { if (navigator.onLine === false) throw e; throw netErr("Google Drive"); }
+    if (res.status === 401) { dTok = null; try { sessionStorage.removeItem(K_DTOK); } catch {} throw Object.assign(new Error("Google-Anmeldung abgelaufen."), { code: "login" }); }
+    if (!res.ok && res.status !== 404) {
+      let m = ""; try { m = (await res.json()).error?.message || ""; } catch {}
+      throw Object.assign(new Error("Google Drive meldet Fehler " + res.status + (m ? ": " + m : "") + "."), { code: "http", status: res.status });
+    }
+    return res;
+  }
+  const dq = (q) => DAPI + "/files?spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,md5Checksum,modifiedTime)&q=" + encodeURIComponent(q);
+  async function dFind() {
+    const md = meta.drive || (meta.drive = {});
+    if (md.id) {
+      const r = await dv(`${DAPI}/files/${md.id}?fields=id,md5Checksum,trashed`);
+      if (r.status !== 404) { const j = await r.json(); if (!j.trashed) return { file: j, extras: [] }; }
+      md.id = null; md.md5 = null;
+    }
+    const files = (await (await dv(dq(`name='${DNAME}' and trashed=false`))).json()).files || [];
+    return { file: files[0] || null, extras: files.slice(1) };
+  }
+  const dDown = async (id) => (await dv(`${DAPI}/files/${id}?alt=media`)).text();
+  async function dUp(id, text) {
+    if (id) return (await dv(`${DUP}/files/${id}?uploadType=media&fields=id,md5Checksum`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: text })).json();
+    const b = "todo" + Math.random().toString(36).slice(2);
+    const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: DNAME, mimeType: "application/json" })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${b}--`;
+    return (await dv(`${DUP}/files?uploadType=multipart&fields=id,md5Checksum`, { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + b }, body })).json();
+  }
+  async function syncDrive() {
+    const md = meta.drive || (meta.drive = {});
+    const startSeq = seq, { file, extras } = await dFind();
+    if (file && file.md5Checksum === md.md5 && !meta.dd && !extras.length) { md.id = file.id; return; }
+    const remotes = [];
+    if (file && file.md5Checksum !== md.md5) remotes.push(await decryptFile(await dDown(file.id), cfg.pw));
+    for (const x of extras) remotes.push(await decryptFile(await dDown(x.id), cfg.pw));
+    let remoteStable = null;
+    if (remotes.length) { saltD = remotes[0].salt; if (file && file.md5Checksum !== md.md5) remoteStable = stable(remotes[0].state); }
+    let merged = st; for (const r of remotes) merged = mergeState(merged, r.state); // ohne await dazwischen: keine lokale Änderung geht verloren
+    const paths = adopt(merged); if (paths.length) { changed(paths); meta.dirty = true; } // Neues aus Drive muss auch nach GitHub
+    if (file && !extras.length && remoteStable !== null && stable(st) === remoteStable) { md.id = file.id; md.md5 = file.md5Checksum; if (seq === startSeq) meta.dd = false; return; }
+    const r = await dUp(file ? file.id : null, await encryptState(st, cfg.pw, saltD));
+    md.id = r.id; md.md5 = r.md5Checksum || null;
+    if (seq === startSeq) meta.dd = false;
+    for (const x of extras) { try { await dv(`${DAPI}/files/${x.id}`, { method: "DELETE" }); } catch {} }
+  }
+
   /* ---------- Sync-Ablauf ---------- */
-  let status = { state: "idle", text: "", at: meta.last || 0 };
+  let status = { state: "idle", text: "", at: meta.last || 0, where: [] };
   let busy = false, again = false, timer = null, salt = null, halted = null;
-  function setStatus(state, text) { status = { state, text: text || "", at: state === "ok" ? Date.now() : status.at }; window.dispatchEvent(new CustomEvent("todo-sync", { detail: status })); }
-  const syncOn = () => !!(cfg && cfg.mode === "github" && cfg.token && cfg.pw);
+  function setStatus(state, text, where) { status = { state, text: text || "", at: state === "ok" ? Date.now() : status.at, where: where || status.where || [] }; window.dispatchEvent(new CustomEvent("todo-sync", { detail: status })); }
+  const ghOn = () => !!(cfg && cfg.mode === "github" && cfg.token && cfg.pw);
+  const driveOn = () => !!(cfg && cfg.drive && cfg.drive.clientId && cfg.pw);
+  const syncOn = () => ghOn() || driveOn();
+  const hasPending = () => (ghOn() && !!meta.dirty) || (driveOn() && !!meta.dd);
   function schedule(ms) {
     if (!syncOn()) return;
     clearTimeout(timer); timer = setTimeout(sync, ms ?? 4000);
@@ -794,91 +900,123 @@ body:not([data-page="p"]) #personal { display: none; }
     st = next; persist();
     return paths;
   }
+  async function syncGitHub() {
+    for (let attempt = 0; ; attempt++) {
+      if (attempt > 4) throw new Error("Zu viele gleichzeitige Änderungen – versuche es gleich noch einmal.");
+      let startSeq = seq, remote;
+      try { remote = await ghGet(); } catch (e) { if (e instanceof TypeError && navigator.onLine !== false) throw netErr("GitHub"); throw e; }
+      if (remote && remote.same) {
+        if (!meta.dirty) return;
+        const text = await encryptState(st, cfg.pw, salt);
+        const r = await ghPut(text, meta.sha);
+        if (r.conflict) { meta.etag = null; continue; }
+        meta.sha = r.sha; meta.etag = null; if (seq === startSeq) meta.dirty = false; return;
+      }
+      let merged = st, remoteStable = null;
+      if (remote) {
+        const d = await decryptFile(remote.text, cfg.pw);
+        salt = d.salt; merged = mergeState(st, d.state); remoteStable = stable(d.state);
+      }
+      if (seq !== startSeq) continue; // während des Ladens lokal geändert → neu zusammenführen
+      const paths = adopt(merged);
+      if (paths.length) { changed(paths); meta.dd = true; } // Neues aus GitHub muss auch nach Drive
+      if (remote && stable(merged) === remoteStable) { meta.sha = remote.sha; meta.etag = remote.etag; meta.dirty = false; return; }
+      const text = await encryptState(merged, cfg.pw, salt);
+      const r = await ghPut(text, remote ? remote.sha : null);
+      if (r.conflict) { meta.etag = null; continue; }
+      meta.sha = r.sha; meta.etag = null;
+      if (seq === startSeq) meta.dirty = false;
+      return;
+    }
+  }
   async function sync() {
     clearTimeout(timer);
-    if (!syncOn()) { setStatus("local"); return; }
+    if (!syncOn()) { setStatus("local", "", []); return; }
     if (halted) { setStatus("error", halted); return; }
     if (busy) { again = true; return; }
     if (navigator.onLine === false) { setStatus("offline"); return; }
     busy = true; setStatus("busy");
-    const wasEver = meta.ever;
-    try {
-      for (let attempt = 0; ; attempt++) {
-        if (attempt > 4) throw new Error("Zu viele gleichzeitige Änderungen – versuche es gleich noch einmal.");
-        const startSeq = seq, remote = await ghGet();
-        if (remote && remote.same) {
-          if (!meta.dirty) break;
-          const text = await encryptState(st, cfg.pw, salt);
-          const r = await ghPut(text, meta.sha);
-          if (r.conflict) { meta.etag = null; continue; }
-          meta.sha = r.sha; meta.etag = null; if (seq === startSeq) meta.dirty = false; break;
-        }
-        let merged = st, remoteStable = null;
-        if (remote) {
-          const d = await decryptFile(remote.text, cfg.pw);
-          salt = d.salt; merged = mergeState(st, d.state); remoteStable = stable(d.state);
-        }
-        if (seq !== startSeq) continue; // während des Ladens lokal geändert → neu zusammenführen
-        const paths = adopt(merged);
-        if (paths.length) changed(paths);
-        if (remote && stable(merged) === remoteStable) { meta.sha = remote.sha; meta.etag = remote.etag; meta.dirty = false; break; }
-        const text = await encryptState(merged, cfg.pw, salt);
-        const r = await ghPut(text, remote ? remote.sha : null);
-        if (r.conflict) { meta.etag = null; continue; }
-        meta.sha = r.sha; meta.etag = null;
-        if (seq === startSeq) meta.dirty = false;
-        break;
+    const wasEver = meta.ever, okW = [], probs = [];
+    let login = false, offline = 0, tried = 0;
+    const run = async (name, fn) => {
+      tried++;
+      try { await fn(); okW.push(name); }
+      catch (e) {
+        if (e && (e.code === "password" || e.code === "format")) { halted = name + ": " + e.message; }
+        else if (e && e.code === "login") { login = true; probs.push(name + ": " + e.message); }
+        else if (e instanceof TypeError) offline++;
+        else probs.push(name + ": " + ((e && e.message) || "fehlgeschlagen"));
       }
-      meta.ever = true; meta.last = Date.now(); LS.set(K_META, meta);
-      if (!wasEver) changed(["*"]); // erste Synchronisierung: Snapshots ohne „Cache“-Kennzeichen neu ausliefern
-      setStatus("ok");
-    } catch (e) {
-      LS.set(K_META, meta);
-      if (e && (e.code === "password" || e.code === "format")) { halted = e.message; setStatus("error", e.message); }
-      else if (e instanceof TypeError || navigator.onLine === false) setStatus("offline");
-      else setStatus("error", (e && e.message) || "Synchronisierung fehlgeschlagen.");
+    };
+    try {
+      if (ghOn()) await run("GitHub", syncGitHub);
+      if (driveOn() && !halted) await run("Google Drive", syncDrive);
+      // Brücke: was eben aus Drive kam, gleich an GitHub weitergeben
+      if (ghOn() && driveOn() && meta.dirty && !halted && okW.includes("GitHub") && okW.includes("Google Drive")) { try { await syncGitHub(); } catch {} }
     } finally {
+      if (okW.length) { meta.ever = true; meta.last = Date.now(); }
+      LS.set(K_META, meta);
+      if (okW.length && !wasEver) changed(["*"]); // erste Synchronisierung: Snapshots ohne „Cache“-Kennzeichen neu ausliefern
+      if (halted) setStatus("error", halted, okW);
+      else if (offline === tried) setStatus("offline", "", okW);
+      else if (login && !probs.filter((p) => !/Anmeldung/.test(p)).length) setStatus("login", probs.join(" · "), okW);
+      else if (probs.length) setStatus("error", probs.join(" · "), okW);
+      else setStatus("ok", "", okW);
       busy = false;
       if (again) { again = false; schedule(800); }
-      else if (meta.dirty && syncOn() && !halted) schedule(30000);
+      else if (hasPending() && !halted && status.state !== "login") schedule(30000);
     }
   }
 
   setInterval(() => { if (document.visibilityState === "visible") sync(); }, 60000);
   window.addEventListener("online", () => sync());
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); else if (meta.dirty) sync(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); else if (hasPending()) sync(); });
 
   /* ---------- Einstellungen ---------- */
+  // c = { pw, device, gh: {owner, repo, branch, path, token} | null, drive: {clientId} | null }
   async function configure(c) {
-    const next = { mode: "github", owner: c.owner.trim(), repo: c.repo.trim(), branch: (c.branch || "main").trim(), path: (c.path || "todo-daten.enc.json").trim().replace(/^\/+/, ""), token: c.token.trim(), pw: c.pw, device: (c.device || "").trim() };
-    await checkRepo(next);
-    const sameTarget = cfg && cfg.mode === "github" && cfg.owner === next.owner && cfg.repo === next.repo && cfg.path === next.path && cfg.branch === next.branch;
-    if (!sameTarget) { meta.sha = null; meta.etag = null; meta.ever = false; }
-    if (!cfg || cfg.pw !== next.pw) { meta.etag = null; salt = null; }
+    const g = c.gh, next = { mode: g ? "github" : "local", pw: c.pw, device: (c.device || "").trim(), drive: c.drive && c.drive.clientId ? { clientId: c.drive.clientId.trim(), ok: tokOk() || (cfg?.drive?.clientId === c.drive.clientId.trim() && !!cfg.drive.ok) } : null };
+    if (g) Object.assign(next, { owner: g.owner.trim(), repo: g.repo.trim(), branch: (g.branch || "main").trim(), path: (g.path || "todo-daten.enc.json").trim().replace(/^\/+/, ""), token: g.token.trim() });
+    if (g) { try { await checkRepo(next); } catch (e) { if (e instanceof TypeError) throw netErr("GitHub"); throw e; } }
+    const sameTarget = cfg && cfg.mode === "github" && g && cfg.owner === next.owner && cfg.repo === next.repo && cfg.path === next.path && cfg.branch === next.branch;
+    if (!sameTarget) { meta.sha = null; meta.etag = null; }
+    if (!cfg?.drive || !next.drive || cfg.drive.clientId !== next.drive.clientId) meta.drive = {};
+    if (!cfg || cfg.pw !== next.pw) { meta.etag = null; salt = null; saltD = null; if (meta.drive) meta.drive.md5 = null; }
+    if (!(cfg && (cfg.mode === "github" || cfg.drive))) meta.ever = false;
+    meta.dirty = true; meta.dd = true; // erster Abgleich mit dem neuen Ziel schreibt den lokalen Stand mit
     cfg = next; halted = null; LS.set(K_CFG, cfg); LS.set(K_META, meta);
     await sync();
     return status;
   }
-  function useLocal() { cfg = { mode: "local" }; halted = null; LS.set(K_CFG, cfg); clearTimeout(timer); setStatus("local"); changed(["*"]); }
+  function useLocal() { cfg = { mode: "local", pw: cfg?.pw, device: cfg?.device }; halted = null; LS.set(K_CFG, cfg); clearTimeout(timer); setStatus("local", "", []); changed(["*"]); }
   async function changePassword(oldPw, newPw) {
     if (!syncOn()) throw new Error("Sync ist nicht eingerichtet.");
     if (oldPw !== cfg.pw) throw new Error("Das bisherige Passwort stimmt nicht.");
     await sync(); if (status.state !== "ok") throw new Error("Vorher muss eine Synchronisierung klappen: " + (status.text || status.state));
-    for (let i = 0; i < 4; i++) {
-      const remote = await ghGet();
-      let merged = st, sha = null;
-      if (remote && !remote.same) { merged = mergeState(st, (await decryptFile(remote.text, cfg.pw)).state); sha = remote.sha; }
-      else if (remote && remote.same) sha = meta.sha;
-      const text = await encryptState(merged, newPw, null);
-      const r = await ghPut(text, sha);
-      if (r.conflict) { meta.etag = null; continue; }
-      const paths = adopt(merged); if (paths.length) changed(paths);
-      cfg.pw = newPw; salt = null; meta.sha = r.sha; meta.etag = null; meta.dirty = false; meta.last = Date.now();
-      LS.set(K_CFG, cfg); LS.set(K_META, meta); setStatus("ok"); return;
+    if (ghOn()) {
+      let done = false;
+      for (let i = 0; i < 4 && !done; i++) {
+        const remote = await ghGet();
+        let merged = st, sha = null;
+        if (remote && !remote.same) { merged = mergeState(st, (await decryptFile(remote.text, oldPw)).state); sha = remote.sha; }
+        else if (remote && remote.same) sha = meta.sha;
+        const paths = adopt(merged); if (paths.length) changed(paths);
+        const r = await ghPut(await encryptState(st, newPw, null), sha);
+        if (r.conflict) { meta.etag = null; continue; }
+        meta.sha = r.sha; meta.etag = null; meta.dirty = false; done = true;
+      }
+      if (!done) throw new Error("Konflikt beim Schreiben – bitte noch einmal versuchen.");
     }
-    throw new Error("Konflikt beim Schreiben – bitte noch einmal versuchen.");
+    if (driveOn()) {
+      const md = meta.drive || (meta.drive = {}), { file } = await dFind();
+      if (file && file.md5Checksum !== md.md5) { const paths = adopt(mergeState(st, (await decryptFile(await dDown(file.id), oldPw)).state)); if (paths.length) changed(paths); }
+      const r = await dUp(file ? file.id : null, await encryptState(st, newPw, null));
+      md.id = r.id; md.md5 = r.md5Checksum || null; meta.dd = false;
+    }
+    cfg.pw = newPw; salt = null; saltD = null; meta.last = Date.now();
+    LS.set(K_CFG, cfg); LS.set(K_META, meta); setStatus("ok");
   }
-  function forget() { try { localStorage.clear(); } catch {} location.reload(); }
+  function forget() { try { localStorage.clear(); sessionStorage.clear(); } catch {} location.reload(); }
 
   /* ---------- Download (statt claude.ai „downloads“) ---------- */
   const MIME = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", json: "application/json", csv: "text/csv" };
@@ -896,6 +1034,8 @@ body:not([data-page="p"]) #personal { display: none; }
   window.claude = Object.freeze({ use: async (n) => (n === "db" ? DB : n === "downloads" ? downloads : null) });
   window.__store = {
     get cfg() { return cfg ? { ...cfg, token: cfg.token ? "•••" : "", pw: cfg.pw ? "•••" : "" } : null; },
+    get pending() { return hasPending(); }, get ghOn() { return ghOn(); }, get driveOn() { return driveOn(); }, get driveToken() { return tokOk(); },
+    driveLogin, loadGis, driveConnect: async () => { await driveLogin(); halted = null; return sync(); },
     get rawCfg() { return cfg; },
     get status() { return status; },
     get meta() { return { ...meta }; },
@@ -903,7 +1043,7 @@ body:not([data-page="p"]) #personal { display: none; }
     exportData, importData, checkImport,
     _state: () => st, _decrypt: decryptFile, _encrypt: encryptState,
   };
-  setTimeout(() => { if (syncOn()) sync(); else setStatus(cfg && cfg.mode === "local" ? "local" : "setup"); }, 0);
+  setTimeout(() => { if (driveOn()) loadGis().catch(() => {}); if (syncOn()) sync(); else setStatus(cfg && cfg.mode === "local" ? "local" : "setup"); }, 0);
 })();
 </script>
 <script>
@@ -1958,20 +2098,21 @@ ${lessons}`;
   const dmy = (t) => { if (!t) return ""; const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? hhmm(t) : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + hhmm(t); };
 
   function describe(s) {
-    const c = ST.rawCfg;
+    const c = ST.rawCfg || {}, w = (s.where && s.where.length ? s.where : [ST.ghOn && "GitHub", ST.driveOn && "Google Drive"].filter(Boolean)).join(" + ");
     switch (s.state) {
-      case "ok": return ["Synchronisiert " + dmy(s.at), "Synchronisiert mit <b>" + esc(c.owner + "/" + c.repo) + "</b> · zuletzt " + dmy(s.at)];
-      case "busy": return ["Synchronisiere …", "Synchronisiere mit <b>" + esc(c.owner + "/" + c.repo) + "</b> …"];
-      case "offline": return ["Offline", "Offline – Änderungen bleiben auf diesem Gerät und werden übertragen, sobald wieder Netz da ist."];
+      case "ok": return ["Synchronisiert " + dmy(s.at), "Synchronisiert mit <b>" + esc(w) + "</b> · zuletzt " + dmy(s.at)];
+      case "busy": return ["Synchronisiere …", "Synchronisiere mit <b>" + esc(w) + "</b> …"];
+      case "offline": return ["Offline", "Kein Netz – Änderungen bleiben auf diesem Gerät und werden übertragen, sobald wieder Verbindung da ist."];
       case "local": return ["Nur lokal", "Sync ist aus. Die Daten liegen nur in diesem Browser."];
       case "setup": return ["Sync einrichten", "Noch nicht eingerichtet."];
-      case "error": return ["Sync-Problem", "<b>Nicht synchronisiert:</b> " + esc(s.text)];
+      case "login": return ["Google-Anmeldung nötig", "Google-Anmeldung nötig – auf den Sync-Knopf oben tippen." + (s.where?.length ? " (" + esc(s.where.join(" + ")) + " ist synchron.)" : "")];
+      case "error": return ["Sync-Problem", "<b>Nicht synchronisiert:</b> " + esc(s.text) + (s.where?.length ? " <br>Synchron: " + esc(s.where.join(" + ")) : "")];
       default: return ["…", ""];
     }
   }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function paint() {
-    const s = ST.status, [short, long] = describe(s), pend = ST.meta.dirty && s.state !== "ok" && ST.rawCfg?.mode === "github";
+    const s = ST.status, [short, long] = describe(s), pend = ST.pending && s.state !== "ok";
     btn.dataset.s = s.state; btn.querySelector(".sl").textContent = short + (pend && s.state !== "busy" ? " · Änderungen offen" : "");
     btn.title = long.replace(/<[^>]+>/g, "");
     $("#sd-status").innerHTML = long;
@@ -1984,31 +2125,52 @@ ${lessons}`;
     const c = ST.rawCfg || {};
     $("#sd-owner").value = c.owner || ""; $("#sd-repo").value = c.repo || ""; $("#sd-branch").value = c.branch || "main";
     $("#sd-path").value = c.path || "todo-daten.enc.json"; $("#sd-token").value = c.token || ""; $("#sd-pw").value = c.pw || ""; $("#sd-device").value = c.device || "";
-    $("#sd-intro").hidden = !!ST.rawCfg; $("#sd-pwbox").hidden = c.mode !== "github";
-    $("#sd-now").hidden = c.mode !== "github";
+    $("#sd-gcid").value = c.drive?.clientId || "";
+    $("#sd-intro").hidden = !!ST.rawCfg; $("#sd-pwbox").hidden = !(ST.ghOn || ST.driveOn);
+    $("#sd-now").hidden = !(ST.ghOn || ST.driveOn);
+    paintDrive();
     ["#sd-msg", "#sd-pwmsg", "#sd-impmsg"].forEach((m) => msg(m, ""));
     $("#sd-impconf").hidden = true; $("#sd-forgetconf").hidden = true; $("#sd-forget").hidden = false;
     paint();
   }
-  function open() { fill(); if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); }
+  function paintDrive() {
+    const on = ST.driveOn, t = ST.driveToken;
+    $("#sd-glogin").hidden = !on || t;
+    $("#sd-gstate").textContent = !on ? "" : t ? "Bei Google angemeldet." : "Nicht angemeldet.";
+  }
+  window.addEventListener("todo-sync", () => { if (dlg.open) paintDrive(); });
+  function open() { fill(); if (ST.driveOn) ST.loadGis().catch(() => {}); if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); }
   function close() { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
   function msg(sel, text, err) { const el = $(sel); el.textContent = text; el.className = "sd-msg" + (text ? (err ? " err" : " ok") : ""); }
   function busy(b, on) { b.disabled = on; }
 
-  btn.addEventListener("click", open);
+  // Bei abgelaufener Google-Anmeldung meldet ein Tipp auf den Knopf direkt neu an (Pop-up braucht den Klick)
+  btn.addEventListener("click", () => { if (ST.status.state === "login" && ST.driveOn) { ST.driveConnect().catch((e) => { open(); msg("#sd-msg", e.message || String(e), true); }); } else open(); });
+  $("#sd-glogin").addEventListener("click", async (e) => {
+    const b = e.currentTarget; busy(b, true);
+    try { await ST.driveConnect(); msg("#sd-msg", ST.status.state === "ok" ? "Mit Google Drive verbunden." : (ST.status.text || ""), ST.status.state !== "ok"); }
+    catch (err) { msg("#sd-msg", err.message || String(err), true); }
+    busy(b, false); paintDrive();
+  });
   $("#syncopen2")?.addEventListener("click", open);
   $("#sd-close").addEventListener("click", close);
   dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
 
   $("#sd-save").addEventListener("click", async (e) => {
-    const b = e.currentTarget, v = (id) => $(id).value;
-    if (!v("#sd-owner").trim() || !v("#sd-repo").trim() || !v("#sd-token").trim()) return msg("#sd-msg", "Bitte Besitzer, Repository und Token ausfüllen.", true);
-    if ((v("#sd-pw") || "").length < 10) return msg("#sd-msg", "Das Passwort braucht mindestens 10 Zeichen.", true);
+    const b = e.currentTarget, v = (id) => $(id).value.trim();
+    const ghAny = v("#sd-owner") || v("#sd-repo") || v("#sd-token"), gcid = v("#sd-gcid");
+    if (ghAny && (!v("#sd-owner") || !v("#sd-repo") || !v("#sd-token"))) return msg("#sd-msg", "Für GitHub bitte Besitzer, Repository und Token ausfüllen – oder alle drei leer lassen.", true);
+    if (gcid && !/\.apps\.googleusercontent\.com$/.test(gcid)) return msg("#sd-msg", "Die Google-Client-ID endet auf „.apps.googleusercontent.com“.", true);
+    if (!ghAny && !gcid) return msg("#sd-msg", "Bitte GitHub oder Google Drive eintragen – oder „Nur auf diesem Gerät nutzen“ wählen.", true);
+    if (($("#sd-pw").value || "").length < 10) return msg("#sd-msg", "Das Sync-Passwort braucht mindestens 10 Zeichen.", true);
     busy(b, true); msg("#sd-msg", "Prüfe Zugang …");
     try {
-      const s = await ST.configure({ owner: v("#sd-owner"), repo: v("#sd-repo"), branch: v("#sd-branch"), path: v("#sd-path"), token: v("#sd-token"), pw: v("#sd-pw"), device: v("#sd-device") });
-      if (s.state === "ok") { msg("#sd-msg", "Verbunden. Deine Daten sind verschlüsselt im Repository."); fill(); msg("#sd-msg", "Verbunden. Deine Daten sind verschlüsselt im Repository."); }
-      else msg("#sd-msg", s.text || "Gespeichert, aber die Synchronisierung hat noch nicht geklappt.", s.state === "error");
+      // Google-Anmeldung zuerst – das Pop-up muss direkt auf den Klick folgen
+      if (gcid && (!ST.driveToken || ST.rawCfg?.drive?.clientId !== gcid)) { msg("#sd-msg", "Google-Anmeldung …"); await ST.driveLogin(gcid); }
+      const s = await ST.configure({ pw: $("#sd-pw").value, device: v("#sd-device"), gh: ghAny ? { owner: v("#sd-owner"), repo: v("#sd-repo"), branch: v("#sd-branch"), path: v("#sd-path"), token: v("#sd-token") } : null, drive: gcid ? { clientId: gcid } : null });
+      fill();
+      if (s.state === "ok") msg("#sd-msg", "Verbunden. Deine Daten liegen verschlüsselt bei " + (s.where || []).join(" und ") + ".");
+      else msg("#sd-msg", s.text || "Gespeichert, aber die Synchronisierung hat noch nicht geklappt.", s.state === "error" || s.state === "login");
     } catch (err) { msg("#sd-msg", err.message || String(err), true); }
     busy(b, false);
   });
